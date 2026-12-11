@@ -1,0 +1,202 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  button, a, input, select, textarea {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* AccountPro / MegaManager Architectural Surfaces */
+.bg-workspace-canvas {
+  background-color: #f3f6fb;
+  background-image:
+    radial-gradient(960px 420px at 14% -6%, rgba(37, 99, 235, 0.055), transparent 62%),
+    radial-gradient(760px 380px at 92% 4%, rgba(16, 185, 129, 0.04), transparent 60%),
+    linear-gradient(180deg, #f5f7fc 0%, #eef2f8 100%);
+}
+
+.dark .bg-workspace-canvas {
+  background-color: #020617;
+  background-image:
+    radial-gradient(960px 440px at 14% -10%, rgba(37, 99, 235, 0.14), transparent 62%),
+    radial-gradient(720px 360px at 90% 6%, rgba(14, 116, 144, 0.1), transparent 58%),
+    linear-gradient(180deg, #020617 0%, #070d1d 100%);
+}
+
+.bg-auth-canvas {
+  background-color: #f3f6fb;
+  background-image:
+    radial-gradient(820px 520px at 12% 18%, rgba(37, 99, 235, 0.09), transparent 64%),
+    radial-gradient(640px 480px at 88% 85%, rgba(225, 29, 72, 0.055), transparent 60%),
+    linear-gradient(135deg, #f8fafc 0%, #eef2f8 55%, #e8eef7 100%);
+}
+
+.dark .bg-auth-canvas {
+  background-color: #020617;
+  background-image:
+    radial-gradient(840px 520px at 12% 16%, rgba(37, 99, 235, 0.16), transparent 64%),
+    radial-gradient(640px 480px at 88% 86%, rgba(185, 28, 28, 0.09), transparent 60%),
+    linear-gradient(135deg, #020617 0%, #070f23 55%, #020617 100%);
+}
+
+/* Dark Navy Left Sidebar */
+.bg-navy-sidebar {
+  background: linear-gradient(180deg, #0c214a 0%, #081736 52%, #050e23 100%);
+}
+
+.bg-sidebar-promo {
+  background: linear-gradient(160deg, rgba(23, 52, 110, 0.72) 0%, rgba(10, 26, 58, 0.92) 100%);
+}
+
+/* Vibrant Dashboard Summary Cards */
+.bg-card-gmail {
+  background: linear-gradient(135deg, #2d8cff 0%, #1361e5 100%);
+}
+
+.bg-card-mega {
+  background: linear-gradient(135deg, #ff4664 0%, #df1d42 100%);
+}
+
+.bg-card-usmail {
+  background: linear-gradient(135deg, #21d074 0%, #0ea454 100%);
+}
+
+.bg-card-ip {
+  background: linear-gradient(135deg, #a855f7 0%, #6d28d9 100%);
+}
+
+.bg-table-navy {
+  background: linear-gradient(90deg, #091d42 0%, #0d2757 100%);
+}
+
+.bg-hero-surface {
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(248, 250, 252, 0.96) 58%,
+    rgba(239, 246, 255, 0.72) 100%
+  );
+}
+
+.dark .bg-hero-surface {
+  background: linear-gradient(
+    118deg,
+    rgba(15, 23, 42, 0.98) 0%,
+    rgba(15, 23, 42, 0.94) 58%,
+    rgba(23, 37, 84, 0.42) 100%
+  );
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+}
+
+.dark * {
+  scrollbar-color: rgba(71, 85, 105, 0.55) transparent;
+}
+
+/* Subtle compositor-only pulse animations for active US residency status badges */
+@keyframes residencyBadgeHalo {
+  0% {
+    transform: scale3d(1, 1, 1);
+    opacity: 0.58;
+  }
+  70% {
+    transform: scale3d(1.04, 1.18, 1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale3d(1.04, 1.18, 1);
+    opacity: 0;
+  }
+}
+
+@keyframes residencyDotHalo {
+  0% {
+    transform: scale3d(1, 1, 1);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale3d(2.35, 2.35, 1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale3d(2.35, 2.35, 1);
+    opacity: 0;
+  }
+}
+
+.residency-pulse-badge {
+  position: relative;
+  isolation: isolate;
+}
+
+.residency-pulse-badge::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid rgba(16, 185, 129, 0.55);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: residencyBadgeHalo 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.residency-pulse-dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.residency-pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: currentColor;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: residencyDotHalo 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .residency-pulse-badge::after,
+  .residency-pulse-dot::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

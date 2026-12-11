@@ -1,0 +1,1213 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-11T10:31:57.561Z",
+  "deletedIds": {},
+  "collections": {
+    "advertiser_accounts": [
+      {
+        "ownerId": "admin_local_root",
+        "accountCode": "MP-09977",
+        "advertiserName": "Ann Weston",
+        "businessIdentifier": "Ann Weston",
+        "email": "muthonann513@gmail.com",
+        "status": "ACTIVE",
+        "verificationStatus": "VERIFIED_MANUAL",
+        "availabilityStatus": "AVAILABLE",
+        "primaryState": "KY",
+        "primaryCity": "Louisville",
+        "targetZip": "40202",
+        "environment": "production",
+        "tokenBalance": 18,
+        "notes": "",
+        "lastSyncedAt": "2026-12-10T15:05:49.805Z",
+        "createdAt": {
+          "seconds": 1796915149,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796983355,
+          "nanoseconds": 0
+        },
+        "profileTokenPrefix": "mm_int_667a64d",
+        "gmailAccountId": "ws_mxhovuhs_71c322c9",
+        "gmailProvider": "gmail.com",
+        "gmailEmail": "muthonann513@gmail.com",
+        "usMailAccountId": "ws_mxhovutm_fcdac5ef",
+        "usMailEmail": "muthonann513@usmail.com",
+        "assignedIpId": "ws_mxhovu6v_b061b4c0",
+        "assignedIpAddress": "198.51.100.16",
+        "proxyReference": "5960",
+        "ipRestrictionEnabled": true,
+        "id": "ws_mxhovvat_7a6f88d9"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "accountCode": "MP-01327",
+        "advertiserName": "Mitchigan Stell",
+        "businessIdentifier": "Mitchigan Stell",
+        "email": "akellomitshel@gmail.com",
+        "status": "ACTIVE",
+        "verificationStatus": "VERIFIED_MANUAL",
+        "availabilityStatus": "AVAILABLE",
+        "primaryState": "NJ",
+        "primaryCity": "Newark",
+        "targetZip": "07102",
+        "environment": "production",
+        "tokenBalance": 64,
+        "notes": "",
+        "lastSyncedAt": "2026-12-10T14:48:19.585Z",
+        "createdAt": {
+          "seconds": 1796914099,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796914099,
+          "nanoseconds": 0
+        },
+        "profileTokenPrefix": "mm_int_89711ae",
+        "gmailAccountId": "ws_mxho9c9m_45dc83a4",
+        "gmailProvider": "gmail.com",
+        "gmailEmail": "akellomitshel@gmail.com",
+        "usMailAccountId": "ws_mxho9cjv_e683c6f1",
+        "usMailEmail": "akellomitshel@usmail.com",
+        "assignedIpId": "ws_mxho9bzv_84499e67",
+        "assignedIpAddress": "198.51.100.15",
+        "proxyReference": "5959",
+        "ipRestrictionEnabled": true,
+        "id": "ws_mxho9cy2_ae81db3e"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "accountCode": "MP-14530",
+        "advertiserName": "Ochieng Zue",
+        "businessIdentifier": "Ochieng Zue",
+        "email": "ochiengzue@gmail.com",
+        "status": "ACTIVE",
+        "verificationStatus": "VERIFIED_MANUAL",
+        "availabilityStatus": "AVAILABLE",
+        "primaryState": "NM",
+        "primaryCity": "Santa Fe",
+        "targetZip": "87501",
+        "environment": "production",
+        "tokenBalance": 64,
+        "notes": "",
+        "lastSyncedAt": "2026-12-10T14:40:51.989Z",
+        "createdAt": {
+          "seconds": 1796913652,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796983454,
+          "nanoseconds": 0
+        },
+        "profileTokenPrefix": "mm_int_96f079f",
+        "gmailAccountId": "ws_mxhnzqhd_8b842744",
+        "gmailProvider": "gmail.com",
+        "gmailEmail": "ochiengzue@gmail.com",
+        "usMailAccountId": "ws_mxhnzr3y_1c9bb7ea",
+        "usMailEmail": "ochiengzue@usmail.com",
+        "assignedIpId": "ws_mxhnzq04_5c7270b9",
+        "assignedIpAddress": "198.51.100.14",
+        "proxyReference": "5958",
+        "ipRestrictionEnabled": true,
+        "id": "ws_mxhnzrky_afb6c0ea"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "accountCode": "MP-93320",
+        "advertiserName": "Mwana Habar",
+        "businessIdentifier": "Mwana Habar",
+        "email": "mwanahusna3@gmail.com",
+        "status": "ACTIVE",
+        "verificationStatus": "VERIFIED_MANUAL",
+        "availabilityStatus": "AVAILABLE",
+        "primaryState": "MS",
+        "primaryCity": "Jackson",
+        "targetZip": "39201",
+        "environment": "production",
+        "tokenBalance": 20,
+        "notes": "",
+        "lastSyncedAt": "2026-12-10T14:38:18.593Z",
+        "createdAt": {
+          "seconds": 1796913498,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796983474,
+          "nanoseconds": 0
+        },
+        "profileTokenPrefix": "mm_int_afd6fe8",
+        "gmailAccountId": "ws_mxhnwgha_c2904e37",
+        "gmailProvider": "gmail.com",
+        "gmailEmail": "mwanahusna3@gmail.com",
+        "usMailAccountId": "ws_mxhnwgsn_7e25b94e",
+        "usMailEmail": "mwanahusna3@usmail.com",
+        "assignedIpId": "ws_mxhnwg7f_9de545a5",
+        "assignedIpAddress": "198.51.100.13",
+        "proxyReference": "5957",
+        "ipRestrictionEnabled": true,
+        "id": "ws_mxhnwh7y_a7a81fa9"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "accountCode": "MP-49151",
+        "advertiserName": "Kamura Kisee",
+        "businessIdentifier": "Kamura Kisee",
+        "email": "kemuntojoan962@gmail.com",
+        "status": "ACTIVE",
+        "verificationStatus": "VERIFIED_MANUAL",
+        "availabilityStatus": "AVAILABLE",
+        "primaryState": "MI",
+        "primaryCity": "Detroit",
+        "targetZip": "48201",
+        "environment": "production",
+        "tokenBalance": 18,
+        "notes": "",
+        "lastSyncedAt": "2026-12-10T14:31:15.065Z",
+        "createdAt": {
+          "seconds": 1796913075,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913075,
+          "nanoseconds": 0
+        },
+        "profileTokenPrefix": "mm_int_838c066",
+        "gmailAccountId": "ws_mxhnndma_10729e27",
+        "gmailProvider": "gmail.com",
+        "gmailEmail": "kemuntojoan962@gmail.com",
+        "usMailAccountId": "ws_mxhnndxg_23168981",
+        "usMailEmail": "kemuntojoan962@usmail.com",
+        "assignedIpId": "ws_mxhnndbd_b1673b1e",
+        "assignedIpAddress": "198.51.100.12",
+        "proxyReference": "5956",
+        "ipRestrictionEnabled": true,
+        "id": "ws_mxhnnefc_49ac525f"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "accountCode": "MP-14117",
+        "advertiserName": "Irene Kodhek",
+        "businessIdentifier": "Irene Kodhek",
+        "email": "irenekodhek@gmail.com",
+        "status": "ACTIVE",
+        "verificationStatus": "VERIFIED_MANUAL",
+        "availabilityStatus": "AVAILABLE",
+        "primaryState": "NH",
+        "primaryCity": "Manchester",
+        "targetZip": "03101",
+        "environment": "production",
+        "tokenBalance": 18,
+        "notes": "",
+        "lastSyncedAt": "2026-12-10T14:11:12.268Z",
+        "createdAt": {
+          "seconds": 1796911872,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796983656,
+          "nanoseconds": 0
+        },
+        "profileTokenPrefix": "mm_int_d081dbe",
+        "gmailAccountId": "ws_mxhmxlja_bda312ba",
+        "gmailProvider": "gmail.com",
+        "gmailEmail": "irenekodhek@gmail.com",
+        "usMailAccountId": "ws_mxhmxlvk_7514b063",
+        "usMailEmail": "irenekodhek@usmail.com",
+        "assignedIpId": "ws_mxhmxl8o_dcdb4306",
+        "assignedIpAddress": "198.51.100.11",
+        "proxyReference": "5955",
+        "ipRestrictionEnabled": true,
+        "id": "ws_mxhmxmcn_b69e6377"
+      }
+    ],
+    "gmail_accounts": [
+      {
+        "ownerId": "admin_local_root",
+        "email": "muthonann513@gmail.com",
+        "provider": "gmail.com",
+        "status": "ACTIVE",
+        "oauthConnected": false,
+        "connectionHealth": "NEEDS_REAUTH",
+        "lastUpdatedAt": "2026-12-11T10:02:36.004Z",
+        "createdAt": {
+          "seconds": 1796915148,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796983356,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhovuhs_71c322c9",
+        "linkedMegaAccountId": "ws_mxhovvat_7a6f88d9",
+        "linkedUsMailId": "ws_mxhovutm_fcdac5ef"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "akellomitshel@gmail.com",
+        "provider": "gmail.com",
+        "status": "ACTIVE",
+        "oauthConnected": false,
+        "connectionHealth": "NEEDS_REAUTH",
+        "lastUpdatedAt": "2026-12-10T14:48:21.018Z",
+        "createdAt": {
+          "seconds": 1796914098,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796914101,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxho9c9m_45dc83a4",
+        "linkedMegaAccountId": "ws_mxho9cy2_ae81db3e",
+        "linkedUsMailId": "ws_mxho9cjv_e683c6f1"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "ochiengzue@gmail.com",
+        "provider": "gmail.com",
+        "status": "ACTIVE",
+        "oauthConnected": false,
+        "connectionHealth": "NEEDS_REAUTH",
+        "lastUpdatedAt": "2026-12-11T10:04:14.719Z",
+        "createdAt": {
+          "seconds": 1796913650,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796983454,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhnzqhd_8b842744",
+        "linkedMegaAccountId": "ws_mxhnzrky_afb6c0ea",
+        "linkedUsMailId": "ws_mxhnzr3y_1c9bb7ea"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "mwanahusna3@gmail.com",
+        "provider": "gmail.com",
+        "status": "ACTIVE",
+        "oauthConnected": false,
+        "connectionHealth": "NEEDS_REAUTH",
+        "lastUpdatedAt": "2026-12-11T10:04:34.792Z",
+        "createdAt": {
+          "seconds": 1796913497,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796983475,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhnwgha_c2904e37",
+        "linkedMegaAccountId": "ws_mxhnwh7y_a7a81fa9",
+        "linkedUsMailId": "ws_mxhnwgsn_7e25b94e"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "kemuntojoan962@gmail.com",
+        "provider": "gmail.com",
+        "status": "ACTIVE",
+        "oauthConnected": false,
+        "connectionHealth": "NEEDS_REAUTH",
+        "lastUpdatedAt": "2026-12-10T14:31:17.316Z",
+        "createdAt": {
+          "seconds": 1796913074,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913077,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhnndma_10729e27",
+        "linkedMegaAccountId": "ws_mxhnnefc_49ac525f",
+        "linkedUsMailId": "ws_mxhnndxg_23168981"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "irenekodhek@gmail.com",
+        "provider": "gmail.com",
+        "status": "ACTIVE",
+        "oauthConnected": false,
+        "connectionHealth": "NEEDS_REAUTH",
+        "lastUpdatedAt": "2026-12-11T10:07:36.806Z",
+        "createdAt": {
+          "seconds": 1796911871,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796983657,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhmxlja_bda312ba",
+        "linkedMegaAccountId": "ws_mxhmxmcn_b69e6377",
+        "linkedUsMailId": "ws_mxhmxlvk_7514b063"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "hpokenya@gmail.com",
+        "provider": "gmail.com",
+        "status": "ACTIVE",
+        "oauthConnected": false,
+        "connectionHealth": "NEEDS_REAUTH",
+        "lastUpdatedAt": "2026-12-10T15:07:26.126Z",
+        "createdAt": {
+          "seconds": 1796911742,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796915246,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhmuu7o_9277d57c",
+        "linkedUsMailId": "ws_mxhmuuik_92b9aa05"
+      }
+    ],
+    "us_mail_accounts": [
+      {
+        "ownerId": "admin_local_root",
+        "email": "muthonann513@usmail.com",
+        "provider": "usmail.com",
+        "status": "ACTIVE",
+        "lastUpdatedAt": "2026-12-10T15:05:51.853Z",
+        "createdAt": {
+          "seconds": 1796915149,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796915151,
+          "nanoseconds": 0
+        },
+        "linkedGmailId": "ws_mxhovuhs_71c322c9",
+        "assignedIpId": "ws_mxhovu6v_b061b4c0",
+        "id": "ws_mxhovutm_fcdac5ef",
+        "linkedMegaAccountId": "ws_mxhovvat_7a6f88d9"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "akellomitshel@usmail.com",
+        "provider": "usmail.com",
+        "status": "ACTIVE",
+        "lastUpdatedAt": "2026-12-10T14:48:21.425Z",
+        "createdAt": {
+          "seconds": 1796914099,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796914101,
+          "nanoseconds": 0
+        },
+        "linkedGmailId": "ws_mxho9c9m_45dc83a4",
+        "assignedIpId": "ws_mxho9bzv_84499e67",
+        "id": "ws_mxho9cjv_e683c6f1",
+        "linkedMegaAccountId": "ws_mxho9cy2_ae81db3e"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "ochiengzue@usmail.com",
+        "provider": "usmail.com",
+        "status": "ACTIVE",
+        "lastUpdatedAt": "2026-12-10T14:40:55.780Z",
+        "createdAt": {
+          "seconds": 1796913651,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913655,
+          "nanoseconds": 0
+        },
+        "linkedGmailId": "ws_mxhnzqhd_8b842744",
+        "assignedIpId": "ws_mxhnzq04_5c7270b9",
+        "id": "ws_mxhnzr3y_1c9bb7ea",
+        "linkedMegaAccountId": "ws_mxhnzrky_afb6c0ea"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "mwanahusna3@usmail.com",
+        "provider": "usmail.com",
+        "status": "ACTIVE",
+        "lastUpdatedAt": "2026-12-10T14:38:20.585Z",
+        "createdAt": {
+          "seconds": 1796913498,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913500,
+          "nanoseconds": 0
+        },
+        "linkedGmailId": "ws_mxhnwgha_c2904e37",
+        "assignedIpId": "ws_mxhnwg7f_9de545a5",
+        "id": "ws_mxhnwgsn_7e25b94e",
+        "linkedMegaAccountId": "ws_mxhnwh7y_a7a81fa9"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "kemuntojoan962@usmail.com",
+        "provider": "usmail.com",
+        "status": "ACTIVE",
+        "lastUpdatedAt": "2026-12-10T14:31:17.726Z",
+        "createdAt": {
+          "seconds": 1796913074,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913077,
+          "nanoseconds": 0
+        },
+        "linkedGmailId": "ws_mxhnndma_10729e27",
+        "assignedIpId": "ws_mxhnndbd_b1673b1e",
+        "id": "ws_mxhnndxg_23168981",
+        "linkedMegaAccountId": "ws_mxhnnefc_49ac525f"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "irenekodhek@usmail.com",
+        "provider": "usmail.com",
+        "status": "ACTIVE",
+        "lastUpdatedAt": "2026-12-10T14:11:14.311Z",
+        "createdAt": {
+          "seconds": 1796911871,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796911874,
+          "nanoseconds": 0
+        },
+        "linkedGmailId": "ws_mxhmxlja_bda312ba",
+        "assignedIpId": "ws_mxhmxl8o_dcdb4306",
+        "id": "ws_mxhmxlvk_7514b063",
+        "linkedMegaAccountId": "ws_mxhmxmcn_b69e6377"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "email": "hpokenya@usmail.com",
+        "provider": "usmail.com",
+        "status": "ACTIVE",
+        "lastUpdatedAt": "2026-12-10T15:07:26.551Z",
+        "createdAt": {
+          "seconds": 1796911742,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796915246,
+          "nanoseconds": 0
+        },
+        "linkedGmailId": "ws_mxhmuu7o_9277d57c",
+        "assignedIpId": "ws_mxhmutxb_196f4574",
+        "id": "ws_mxhmuuik_92b9aa05"
+      }
+    ],
+    "authorized_ips": [
+      {
+        "ownerId": "admin_local_root",
+        "ipAddress": "198.51.100.16",
+        "ipVersion": "IPv4",
+        "proxyLabel": "Dedicated Account Proxy",
+        "status": "ACTIVE",
+        "enforceLoginRestriction": true,
+        "lastConnectionStatus": "NEVER",
+        "connectionStatus": "ONLINE",
+        "createdAt": {
+          "seconds": 1796915148,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796915152,
+          "nanoseconds": 0
+        },
+        "proxyReference": "5960",
+        "associatedAccountLabel": "Ann Weston (MP-09977)",
+        "associatedGmailEmail": "muthonann513@gmail.com",
+        "id": "ws_mxhovu6v_b061b4c0",
+        "associatedAccountId": "ws_mxhovvat_7a6f88d9",
+        "associatedGmailId": "ws_mxhovuhs_71c322c9"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "ipAddress": "198.51.100.15",
+        "ipVersion": "IPv4",
+        "proxyLabel": "Dedicated Account Proxy",
+        "status": "ACTIVE",
+        "enforceLoginRestriction": true,
+        "lastConnectionStatus": "NEVER",
+        "connectionStatus": "ONLINE",
+        "createdAt": {
+          "seconds": 1796914098,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796914101,
+          "nanoseconds": 0
+        },
+        "proxyReference": "5959",
+        "associatedAccountLabel": "Mitchigan Stell (MP-01327)",
+        "associatedGmailEmail": "akellomitshel@gmail.com",
+        "id": "ws_mxho9bzv_84499e67",
+        "associatedAccountId": "ws_mxho9cy2_ae81db3e",
+        "associatedGmailId": "ws_mxho9c9m_45dc83a4"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "ipAddress": "198.51.100.14",
+        "ipVersion": "IPv4",
+        "proxyLabel": "Dedicated Account Proxy",
+        "status": "ACTIVE",
+        "enforceLoginRestriction": true,
+        "lastConnectionStatus": "NEVER",
+        "connectionStatus": "ONLINE",
+        "createdAt": {
+          "seconds": 1796913650,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913657,
+          "nanoseconds": 0
+        },
+        "proxyReference": "5958",
+        "associatedAccountLabel": "Ochieng Zue (MP-14530)",
+        "associatedGmailEmail": "ochiengzue@gmail.com",
+        "id": "ws_mxhnzq04_5c7270b9",
+        "associatedAccountId": "ws_mxhnzrky_afb6c0ea",
+        "associatedGmailId": "ws_mxhnzqhd_8b842744"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "ipAddress": "198.51.100.13",
+        "ipVersion": "IPv4",
+        "proxyLabel": "Dedicated Account Proxy",
+        "status": "ACTIVE",
+        "enforceLoginRestriction": true,
+        "lastConnectionStatus": "NEVER",
+        "connectionStatus": "ONLINE",
+        "createdAt": {
+          "seconds": 1796913497,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913501,
+          "nanoseconds": 0
+        },
+        "proxyReference": "5957",
+        "associatedAccountLabel": "Mwana Habar (MP-93320)",
+        "associatedGmailEmail": "mwanahusna3@gmail.com",
+        "id": "ws_mxhnwg7f_9de545a5",
+        "associatedAccountId": "ws_mxhnwh7y_a7a81fa9",
+        "associatedGmailId": "ws_mxhnwgha_c2904e37"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "ipAddress": "198.51.100.12",
+        "ipVersion": "IPv4",
+        "proxyLabel": "Dedicated Account Proxy",
+        "status": "ACTIVE",
+        "enforceLoginRestriction": true,
+        "lastConnectionStatus": "NEVER",
+        "connectionStatus": "ONLINE",
+        "createdAt": {
+          "seconds": 1796913073,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913078,
+          "nanoseconds": 0
+        },
+        "proxyReference": "5956",
+        "associatedAccountLabel": "Kamura Kisee (MP-49151)",
+        "associatedGmailEmail": "kemuntojoan962@gmail.com",
+        "id": "ws_mxhnndbd_b1673b1e",
+        "associatedAccountId": "ws_mxhnnefc_49ac525f",
+        "associatedGmailId": "ws_mxhnndma_10729e27"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "ipAddress": "198.51.100.11",
+        "ipVersion": "IPv4",
+        "proxyLabel": "Dedicated Account Proxy",
+        "status": "ACTIVE",
+        "enforceLoginRestriction": true,
+        "lastConnectionStatus": "NEVER",
+        "connectionStatus": "ONLINE",
+        "createdAt": {
+          "seconds": 1796911870,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796911874,
+          "nanoseconds": 0
+        },
+        "proxyReference": "5955",
+        "associatedAccountLabel": "Irene Kodhek (MP-14117)",
+        "associatedGmailEmail": "irenekodhek@gmail.com",
+        "id": "ws_mxhmxl8o_dcdb4306",
+        "associatedAccountId": "ws_mxhmxmcn_b69e6377",
+        "associatedGmailId": "ws_mxhmxlja_bda312ba"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "ipAddress": "198.51.100.10",
+        "ipVersion": "IPv4",
+        "proxyLabel": "Dedicated Account Proxy",
+        "status": "ACTIVE",
+        "enforceLoginRestriction": true,
+        "lastConnectionStatus": "NEVER",
+        "connectionStatus": "ONLINE",
+        "createdAt": {
+          "seconds": 1796911742,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796915245,
+          "nanoseconds": 0
+        },
+        "proxyReference": "5954",
+        "id": "ws_mxhmutxb_196f4574"
+      }
+    ],
+    "advertisements": [
+      {
+        "ownerId": "admin_local_root",
+        "title": "Women Seek Men — Louisville, KY",
+        "category": "WOMEN SEEK MEN",
+        "description": "Starter Women Seek Men advertisement automatically posted after creating account MP-09977 (Ann Weston) in Louisville, KY 40202. Manually edit headline, copy, and media anytime before final publishing confirmation.",
+        "accountId": "ws_mxhovvat_7a6f88d9",
+        "accountCode": "MP-09977",
+        "targetState": "KY",
+        "targetCity": "Louisville",
+        "targetZip": "40202",
+        "imageUrls": [],
+        "status": "MANUAL_PUBLISH_REQUIRED",
+        "publishMode": "MANUAL_HANDOFF",
+        "confirmationRef": "",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796915150,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796915150,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhovvxj_8a929a0b"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "title": "Women Seek Men — Newark, NJ",
+        "category": "WOMEN SEEK MEN",
+        "description": "Starter Women Seek Men advertisement automatically posted after creating account MP-01327 (Mitchigan Stell) in Newark, NJ 07102. Manually edit headline, copy, and media anytime before final publishing confirmation.",
+        "accountId": "ws_mxho9cy2_ae81db3e",
+        "accountCode": "MP-01327",
+        "targetState": "NJ",
+        "targetCity": "Newark",
+        "targetZip": "07102",
+        "imageUrls": [],
+        "status": "MANUAL_PUBLISH_REQUIRED",
+        "publishMode": "MANUAL_HANDOFF",
+        "confirmationRef": "",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796914100,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796914100,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxho9dhw_0b0ce0a8"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "title": "Women Seek Men — Santa Fe, NM",
+        "category": "WOMEN SEEK MEN",
+        "description": "Starter Women Seek Men advertisement automatically posted after creating account MP-14530 (Ochieng Zue) in Santa Fe, NM 87501. Manually edit headline, copy, and media anytime before final publishing confirmation.",
+        "accountId": "ws_mxhnzrky_afb6c0ea",
+        "accountCode": "MP-14530",
+        "targetState": "NM",
+        "targetCity": "Santa Fe",
+        "targetZip": "87501",
+        "imageUrls": [],
+        "status": "MANUAL_PUBLISH_REQUIRED",
+        "publishMode": "MANUAL_HANDOFF",
+        "confirmationRef": "",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796913652,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913652,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhnzs7n_412de4f8"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "title": "Women Seek Men — Jackson, MS",
+        "category": "WOMEN SEEK MEN",
+        "description": "Starter Women Seek Men advertisement automatically posted after creating account MP-93320 (Mwana Habar) in Jackson, MS 39201. Manually edit headline, copy, and media anytime before final publishing confirmation.",
+        "accountId": "ws_mxhnwh7y_a7a81fa9",
+        "accountCode": "MP-93320",
+        "targetState": "MS",
+        "targetCity": "Jackson",
+        "targetZip": "39201",
+        "imageUrls": [],
+        "status": "MANUAL_PUBLISH_REQUIRED",
+        "publishMode": "MANUAL_HANDOFF",
+        "confirmationRef": "",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796913499,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913499,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhnwhuq_8fc820ff"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "title": "Women Seek Men — Detroit, MI",
+        "category": "WOMEN SEEK MEN",
+        "description": "Starter Women Seek Men advertisement automatically posted after creating account MP-49151 (Kamura Kisee) in Detroit, MI 48201. Manually edit headline, copy, and media anytime before final publishing confirmation.",
+        "accountId": "ws_mxhnnefc_49ac525f",
+        "accountCode": "MP-49151",
+        "targetState": "MI",
+        "targetCity": "Detroit",
+        "targetZip": "48201",
+        "imageUrls": [],
+        "status": "MANUAL_PUBLISH_REQUIRED",
+        "publishMode": "MANUAL_HANDOFF",
+        "confirmationRef": "",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796913076,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913076,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhnnfkv_9fe680e6"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "title": "Women Seek Men — Manchester, NH",
+        "category": "WOMEN SEEK MEN",
+        "description": "Starter Women Seek Men advertisement automatically posted after creating account MP-14117 (Irene Kodhek) in Manchester, NH 03101. Manually edit headline, copy, and media anytime before final publishing confirmation.",
+        "accountId": "ws_mxhmxmcn_b69e6377",
+        "accountCode": "MP-14117",
+        "targetState": "NH",
+        "targetCity": "Manchester",
+        "targetZip": "03101",
+        "imageUrls": [],
+        "status": "MANUAL_PUBLISH_REQUIRED",
+        "publishMode": "MANUAL_HANDOFF",
+        "confirmationRef": "",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796911873,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796911873,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhmxmz7_161d0540"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "title": "Women Seek Men — New York City, NY",
+        "category": "WOMEN SEEK MEN",
+        "description": "Starter Women Seek Men advertisement automatically posted after creating account MP-92722 (HPO Kenya) in New York City, NY 10019. Manually edit headline, copy, and media anytime before final publishing confirmation.",
+        "accountId": "ws_mxhmuuy6_5366e3e1",
+        "accountCode": "MP-92722",
+        "targetState": "NY",
+        "targetCity": "New York City",
+        "targetZip": "10019",
+        "imageUrls": [],
+        "status": "MANUAL_PUBLISH_REQUIRED",
+        "publishMode": "MANUAL_HANDOFF",
+        "confirmationRef": "",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796911744,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796911744,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhmuvl9_e5f08d6a"
+      }
+    ],
+    "advertisement_locations": [
+      {
+        "ownerId": "admin_local_root",
+        "campaignName": "Ann Weston (MP-09977)",
+        "adId": "ws_mxhovvxj_8a929a0b",
+        "accountId": "ws_mxhovvat_7a6f88d9",
+        "stateCode": "KY",
+        "stateName": "Kentucky",
+        "city": "Louisville",
+        "zipCode": "40202",
+        "lat": 38.2527,
+        "lng": -85.7585,
+        "status": "ACTIVE",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796915151,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796915151,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhovw8v_86bb7237"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "campaignName": "Mitchigan Stell (MP-01327)",
+        "adId": "ws_mxho9dhw_0b0ce0a8",
+        "accountId": "ws_mxho9cy2_ae81db3e",
+        "stateCode": "NJ",
+        "stateName": "New Jersey",
+        "city": "Newark",
+        "zipCode": "07102",
+        "lat": 40.7357,
+        "lng": -74.1724,
+        "status": "ACTIVE",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796914100,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796914100,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxho9dr4_85343f3a"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "campaignName": "Ochieng Zue (MP-14530)",
+        "adId": "ws_mxhnzs7n_412de4f8",
+        "accountId": "ws_mxhnzrky_afb6c0ea",
+        "stateCode": "NM",
+        "stateName": "New Mexico",
+        "city": "Santa Fe",
+        "zipCode": "87501",
+        "lat": 35.687,
+        "lng": -105.9378,
+        "status": "ACTIVE",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796913653,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913653,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhnzsj2_f64a9fa4"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "campaignName": "Mwana Habar (MP-93320)",
+        "adId": "ws_mxhnwhuq_8fc820ff",
+        "accountId": "ws_mxhnwh7y_a7a81fa9",
+        "stateCode": "MS",
+        "stateName": "Mississippi",
+        "city": "Jackson",
+        "zipCode": "39201",
+        "lat": 32.2988,
+        "lng": -90.1848,
+        "status": "ACTIVE",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796913499,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913499,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhnwi61_89780cc9"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "campaignName": "Kamura Kisee (MP-49151)",
+        "adId": "ws_mxhnnfkv_9fe680e6",
+        "accountId": "ws_mxhnnefc_49ac525f",
+        "stateCode": "MI",
+        "stateName": "Michigan",
+        "city": "Detroit",
+        "zipCode": "48201",
+        "lat": 42.3314,
+        "lng": -83.0458,
+        "status": "ACTIVE",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796913077,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913077,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhnnfv5_8f8a72a0"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "campaignName": "Irene Kodhek (MP-14117)",
+        "adId": "ws_mxhmxmz7_161d0540",
+        "accountId": "ws_mxhmxmcn_b69e6377",
+        "stateCode": "NH",
+        "stateName": "New Hampshire",
+        "city": "Manchester",
+        "zipCode": "03101",
+        "lat": 42.9956,
+        "lng": -71.4548,
+        "status": "ACTIVE",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796911873,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796911873,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhmxnan_70e3c880"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "campaignName": "HPO Kenya (MP-92722)",
+        "adId": "ws_mxhmuvl9_e5f08d6a",
+        "accountId": "ws_mxhmuuy6_5366e3e1",
+        "stateCode": "NY",
+        "stateName": "New York",
+        "city": "New York City",
+        "zipCode": "10019",
+        "lat": 40.7128,
+        "lng": -74.006,
+        "status": "ACTIVE",
+        "environment": "production",
+        "createdAt": {
+          "seconds": 1796911744,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796911744,
+          "nanoseconds": 0
+        },
+        "id": "ws_mxhmuvw1_96f0f03e"
+      }
+    ],
+    "email_connections": [],
+    "integration_credentials": [
+      {
+        "ownerId": "admin_local_root",
+        "label": "Profile Token · MP-09977",
+        "tokenKind": "INTERNAL_APP_TOKEN",
+        "provider": "MEGAMANAGER_INTERNAL",
+        "tokenPrefix": "mm_int_667a64d",
+        "tokenHash": "73f5c49d5ada92b7cbf3387c63ec6c6a009685a516b32716421a346d1acbc1a7",
+        "status": "ACTIVE",
+        "health": "HEALTHY",
+        "scopes": [
+          "profile:tokens",
+          "ad:women_seek_men",
+          "gmail:oauth"
+        ],
+        "expiresAt": "NEVER_EXPIRES",
+        "createdAt": {
+          "seconds": 1796915150,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796915150,
+          "nanoseconds": 0
+        },
+        "expirationType": "NEVER_EXPIRES",
+        "neverExpires": true,
+        "validityDays": null,
+        "rateLimitPerMin": 60,
+        "id": "ws_mxhovvm0_f90ab3f5"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "label": "Profile Token · MP-01327",
+        "tokenKind": "INTERNAL_APP_TOKEN",
+        "provider": "MEGAMANAGER_INTERNAL",
+        "tokenPrefix": "mm_int_89711ae",
+        "tokenHash": "6f527f8cbc099c69c0aa6b129fb12f4627f86884879b21145a151b698667363f",
+        "status": "ACTIVE",
+        "health": "HEALTHY",
+        "scopes": [
+          "profile:tokens",
+          "ad:women_seek_men",
+          "gmail:oauth"
+        ],
+        "expiresAt": "NEVER_EXPIRES",
+        "createdAt": {
+          "seconds": 1796914099,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796914099,
+          "nanoseconds": 0
+        },
+        "expirationType": "NEVER_EXPIRES",
+        "neverExpires": true,
+        "validityDays": null,
+        "rateLimitPerMin": 60,
+        "id": "ws_mxho9d73_8ec08c93"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "label": "Profile Token · MP-14530",
+        "tokenKind": "INTERNAL_APP_TOKEN",
+        "provider": "MEGAMANAGER_INTERNAL",
+        "tokenPrefix": "mm_int_96f079f",
+        "tokenHash": "4c64e0e930a33f9bfd5fbc46d224aa7e2b72d1c5c3d548126f25a464b08e7dd6",
+        "status": "ACTIVE",
+        "health": "HEALTHY",
+        "scopes": [
+          "profile:tokens",
+          "ad:women_seek_men",
+          "gmail:oauth"
+        ],
+        "expiresAt": "NEVER_EXPIRES",
+        "createdAt": {
+          "seconds": 1796913652,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913652,
+          "nanoseconds": 0
+        },
+        "expirationType": "NEVER_EXPIRES",
+        "neverExpires": true,
+        "validityDays": null,
+        "rateLimitPerMin": 60,
+        "id": "ws_mxhnzrw7_de90fe88"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "label": "Profile Token · MP-93320",
+        "tokenKind": "INTERNAL_APP_TOKEN",
+        "provider": "MEGAMANAGER_INTERNAL",
+        "tokenPrefix": "mm_int_afd6fe8",
+        "tokenHash": "0f9f6f13b712e2de32dace22ccfc402d192229bcc9693b3b5c5b5729b143f2bc",
+        "status": "ACTIVE",
+        "health": "HEALTHY",
+        "scopes": [
+          "profile:tokens",
+          "ad:women_seek_men",
+          "gmail:oauth"
+        ],
+        "expiresAt": "NEVER_EXPIRES",
+        "createdAt": {
+          "seconds": 1796913499,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913499,
+          "nanoseconds": 0
+        },
+        "expirationType": "NEVER_EXPIRES",
+        "neverExpires": true,
+        "validityDays": null,
+        "rateLimitPerMin": 60,
+        "id": "ws_mxhnwhjg_fb674475"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "label": "Profile Token · MP-49151",
+        "tokenKind": "INTERNAL_APP_TOKEN",
+        "provider": "MEGAMANAGER_INTERNAL",
+        "tokenPrefix": "mm_int_838c066",
+        "tokenHash": "0896ad21768c0d3e8c0ea3b8145ecfdddcf8d7df0369193af04687d8228f8d4a",
+        "status": "ACTIVE",
+        "health": "HEALTHY",
+        "scopes": [
+          "profile:tokens",
+          "ad:women_seek_men",
+          "gmail:oauth"
+        ],
+        "expiresAt": "NEVER_EXPIRES",
+        "createdAt": {
+          "seconds": 1796913075,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796913075,
+          "nanoseconds": 0
+        },
+        "expirationType": "NEVER_EXPIRES",
+        "neverExpires": true,
+        "validityDays": null,
+        "rateLimitPerMin": 60,
+        "id": "ws_mxhnneqn_c3519a49"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "label": "Profile Token · MP-14117",
+        "tokenKind": "INTERNAL_APP_TOKEN",
+        "provider": "MEGAMANAGER_INTERNAL",
+        "tokenPrefix": "mm_int_d081dbe",
+        "tokenHash": "7eca3f426fb7b45587b80d61b517d9d1135375a0922a80b9529deb85d8760953",
+        "status": "ACTIVE",
+        "health": "HEALTHY",
+        "scopes": [
+          "profile:tokens",
+          "ad:women_seek_men",
+          "gmail:oauth"
+        ],
+        "expiresAt": "NEVER_EXPIRES",
+        "createdAt": {
+          "seconds": 1796911872,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796911872,
+          "nanoseconds": 0
+        },
+        "expirationType": "NEVER_EXPIRES",
+        "neverExpires": true,
+        "validityDays": null,
+        "rateLimitPerMin": 60,
+        "id": "ws_mxhmxmnj_d30f6d26"
+      },
+      {
+        "ownerId": "admin_local_root",
+        "label": "Profile Token · MP-92722",
+        "tokenKind": "INTERNAL_APP_TOKEN",
+        "provider": "MEGAMANAGER_INTERNAL",
+        "tokenPrefix": "mm_int_9870aa6",
+        "tokenHash": "dc435fea1ee6172d3b16c5b996363d8e63b48176f2f83f91a01b2e9156ca2a43",
+        "status": "ACTIVE",
+        "health": "HEALTHY",
+        "scopes": [
+          "profile:tokens",
+          "ad:women_seek_men",
+          "gmail:oauth"
+        ],
+        "expiresAt": "NEVER_EXPIRES",
+        "createdAt": {
+          "seconds": 1796911743,
+          "nanoseconds": 0
+        },
+        "updatedAt": {
+          "seconds": 1796911743,
+          "nanoseconds": 0
+        },
+        "expirationType": "NEVER_EXPIRES",
+        "neverExpires": true,
+        "validityDays": null,
+        "rateLimitPerMin": 60,
+        "id": "ws_mxhmuv9f_c9e30969"
+      }
+    ],
+    "google_login_records": []
+  }
+}
