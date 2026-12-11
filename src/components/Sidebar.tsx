@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type { NavSection } from '../types/megamanager.ts';
+import { resolvePublicAssetUrl } from '../lib/assetUrl.ts';
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -145,7 +146,7 @@ export function Sidebar({
         >
           <div className="w-10 h-10 rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center shadow-lg shadow-emerald-950/60 border border-emerald-400/50 shrink-0">
             <img
-              src="/assets/aistudio/megaman_24e967b9.png"
+              src={resolvePublicAssetUrl('assets/aistudio/megaman_24e967b9.png')}
               alt="MegaManager logo"
               className="w-full h-full object-cover"
             />

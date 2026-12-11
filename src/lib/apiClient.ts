@@ -22,7 +22,7 @@ export function isApiBackendConfigured(): boolean {
   return !hostname.endsWith('.github.io');
 }
 
-function resolveApiUrl(url: string): string {
+export function resolveApiUrl(url: string): string {
   if (!API_BASE_URL || /^https?:\/\//i.test(url)) return url;
   return new URL(url, `${API_BASE_URL}/`).toString();
 }

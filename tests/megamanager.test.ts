@@ -20,6 +20,7 @@ import {
   BackendUnavailableError,
   isBackendUnavailableError,
 } from '../src/lib/apiClient.ts';
+import { resolvePublicAssetUrl } from '../src/lib/assetUrl.ts';
 import {
   BROWSER_VAULT_KEY_VERSION,
   generateClientProfileToken,
@@ -2059,6 +2060,23 @@ describe('Google OAuth Identity, IP Intelligence & Login Record Persistence', ()
     expect(mockCollections.advertiser_accounts.a_1.megaCredentialId).toBe('cred_mega_1');
     expect(mockCollections.advertiser_accounts.a_1.gmailCredentialId).toBe('cred_gmail_new');
     expect(mockCollections.advertiser_accounts.a_1.usMailCredentialId).toBe('cred_usmail_1');
+  });
+});
+
+describe('Public asset URL resolution for subpath deployments', () => {
+  it('resolves public assets relative to root and GitHub Pages subpath base paths', () => {
+    expect(resolvePublicAssetUrl('assets/aistudio/megaman_24e967b9.png', '/')).toBe(
+      '/assets/aistudio/megaman_24e967b9.png'
+    );
+    expect(resolvePublicAssetUrl('/assets/aistudio/megaman_24e967b9.png', '/')).toBe(
+      '/assets/aistudio/megaman_24e967b9.png'
+    );
+    expect(resolvePublicAssetUrl('assets/aistudio/megaman_24e967b9.png', '/Adboss/')).toBe(
+      '/Adboss/assets/aistudio/megaman_24e967b9.png'
+    );
+    expect(resolvePublicAssetUrl('/assets/aistudio/megaman_24e967b9.png', '/Adboss')).toBe(
+      '/Adboss/assets/aistudio/megaman_24e967b9.png'
+    );
   });
 });
 

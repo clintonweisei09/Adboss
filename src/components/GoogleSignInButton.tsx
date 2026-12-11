@@ -17,6 +17,7 @@ import {
 import { WebsiteTrafficEye } from './WebsiteTrafficEye.tsx';
 import type { SiteMetrics } from '../types/megamanager.ts';
 import loginArchitecturalCanvas from '../assets/images/login_architectural_canvas_1796377328725.jpg';
+import { resolvePublicAssetUrl } from '../lib/assetUrl.ts';
 
 export interface AuthGeoStatus {
   loading: boolean;
@@ -245,7 +246,7 @@ export function AuthGateScreen({
         <div className="flex items-center gap-2.5 shrink-0">
           <span className="w-8 h-8 rounded-lg overflow-hidden border border-emerald-500/40 bg-slate-950 shrink-0 shadow-xs">
             <img
-              src="/assets/aistudio/megaman_24e967b9.png"
+              src={resolvePublicAssetUrl('assets/aistudio/megaman_24e967b9.png')}
               alt="MegaManager logo"
               className="w-full h-full object-cover"
             />
@@ -293,7 +294,7 @@ export function AuthGateScreen({
                 className="w-11 h-11 rounded-xl overflow-hidden border border-emerald-500/40 bg-slate-950 flex items-center justify-center shadow-sm"
               >
                 <img
-                  src="/assets/aistudio/megaman_24e967b9.png"
+                  src={resolvePublicAssetUrl('assets/aistudio/megaman_24e967b9.png')}
                   alt="MegaManager"
                   className="w-full h-full object-cover"
                 />

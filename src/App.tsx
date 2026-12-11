@@ -120,7 +120,9 @@ import {
   apiFetchRaw,
   isApiBackendConfigured,
   isBackendUnavailableError,
+  resolveApiUrl,
 } from './lib/apiClient.ts';
+import { resolvePublicAssetUrl } from './lib/assetUrl.ts';
 import { setAdminSession, type AdminSessionUser } from './lib/adminSession.ts';
 import { refreshAdminWorkspaceFromServer } from './lib/adminWorkspaceClient.ts';
 import {
@@ -457,7 +459,7 @@ function MegaManagerShell() {
           body: JSON.stringify({ visitorId }),
         };
 
-    fetch(endpoint, init)
+    fetch(resolveApiUrl(endpoint), init)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { totalVisitors?: number; totalViews?: number } | null) => {
         if (cancelled || !data) return;
@@ -491,7 +493,7 @@ function MegaManagerShell() {
     }
     setGeoStatus((prev) => ({ ...prev, loading: true }));
     try {
-      const resp = await fetch('/api/ip-auth/geo-check');
+      const resp = await fetch(resolveApiUrl('/api/ip-auth/geo-check'));
       const data = (await resp.json().catch(() => null)) as {
         clientIp?: string;
         countryCode?: string;
@@ -562,7 +564,7 @@ function MegaManagerShell() {
       return;
     }
     let cancelled = false;
-    fetch('/api/admin-auth/status')
+    fetch(resolveApiUrl('/api/admin-auth/status'))
       .then((r) => (r.ok ? r.json() : null))
       .then(
         (
@@ -3636,7 +3638,7 @@ function MegaManagerShell() {
         >
           <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-950 border border-emerald-400/50 shadow-md flex items-center justify-center">
             <img
-              src="/assets/aistudio/megaman_24e967b9.png"
+              src={resolvePublicAssetUrl('assets/aistudio/megaman_24e967b9.png')}
               alt="MegaManager"
               className="w-full h-full object-cover"
             />
