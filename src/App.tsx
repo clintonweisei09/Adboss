@@ -125,7 +125,13 @@ import {
 } from './lib/apiClient.ts';
 import { resolvePublicAssetUrl } from './lib/assetUrl.ts';
 import { isLocalPreviewHost, verifyClientUsGeoIp } from './lib/clientGeoCheck.ts';
-import { setAdminSession, type AdminSessionUser } from './lib/adminSession.ts';
+import {
+  getStaticAdminAuthStatus,
+  staticAdminLogin,
+  staticAdminResetWithPin,
+  staticAdminSetup,
+} from './lib/staticAdminAuth.ts';
+import { getAdminSessionToken, setAdminSession, type AdminSessionUser } from './lib/adminSession.ts';
 import { refreshAdminWorkspaceFromServer } from './lib/adminWorkspaceClient.ts';
 import {
   generateClientProfileToken,
@@ -490,7 +496,7 @@ function MegaManagerShell() {
   // Pre-auth US-Residents-Only / US-VPN Geo-IP check (enforced on both Express and static hosts)
   const refreshGeoStatus = useCallback(async (): Promise<AuthGeoStatus> => {
     setGeoStatus((prev) => ({ ...prev, loading: true }));
-    if (!isApiBackendConfigured()) {
+    const runClientGeoFallback = async (): Promise<AuthGeoStatus> => {
       const host = typeof window !== 'undefined' ? window.location.hostname : '';
       if (isLocalPreviewHost(host)) {
         const localNext: AuthGeoStatus = {
@@ -515,10 +521,14 @@ function MegaManagerShell() {
       };
       setGeoStatus(next);
       return next;
+    };
+
+    if (!isApiBackendConfigured()) {
+      return runClientGeoFallback();
     }
     try {
       const resp = await fetch(resolveApiUrl('/api/ip-auth/geo-check'));
-      const data = (await readSafeJsonResponse<{
+      let data: {
         clientIp?: string;
         countryCode?: string;
         region?: string;
@@ -530,7 +540,18 @@ function MegaManagerShell() {
         detectionLabel?: string;
         vpnService?: string;
         reason?: string;
-      }>(resp).catch(() => null));
+      } | null = null;
+      try {
+        if (!resp.ok && !/\bjson\b/i.test(resp.headers.get('content-type') || '')) {
+          return runClientGeoFallback();
+        }
+        data = await readSafeJsonResponse(resp);
+      } catch (parseErr) {
+        if (isBackendUnavailableError(parseErr)) {
+          return runClientGeoFallback();
+        }
+        data = null;
+      }
       if (!data) {
         const failedClosed: AuthGeoStatus = {
           loading: false,
@@ -574,18 +595,23 @@ function MegaManagerShell() {
     void refreshGeoStatus();
   }, [refreshGeoStatus]);
 
-  // Pre-auth Admin credential status check (Root default, custom DB hash, or env override)
+  // Pre-auth Admin credential status check (Root default, custom DB hash, env override, or static scrypt store)
   useEffect(() => {
-    if (!isApiBackendConfigured()) {
+    const applyStaticStatus = () => {
+      const staticStatus = getStaticAdminAuthStatus();
       setAdminAuthStatus({
         loading: false,
         backendAvailable: false,
-        configured: false,
-        needsSetup: false,
-        envConfigured: false,
-        pinConfigured: false,
-        username: 'Root',
+        configured: staticStatus.configured,
+        needsSetup: staticStatus.needsSetup,
+        envConfigured: staticStatus.envConfigured,
+        pinConfigured: staticStatus.pinConfigured,
+        username: staticStatus.username || 'Root',
       });
+    };
+
+    if (!isApiBackendConfigured()) {
+      applyStaticStatus();
       return;
     }
     let cancelled = false;
@@ -601,10 +627,9 @@ function MegaManagerShell() {
             username?: string;
           } | null
         ) => {
-          if (cancelled || !data) {
-            if (!cancelled) {
-              setAdminAuthStatus((prev) => ({ ...prev, loading: false }));
-            }
+          if (cancelled) return;
+          if (!data) {
+            applyStaticStatus();
             return;
           }
           setAdminAuthStatus({
@@ -620,7 +645,7 @@ function MegaManagerShell() {
       )
       .catch(() => {
         if (!cancelled) {
-          setAdminAuthStatus((prev) => ({ ...prev, loading: false }));
+          applyStaticStatus();
         }
       });
     return () => {
@@ -629,7 +654,41 @@ function MegaManagerShell() {
   }, []);
 
   const refreshIpContext = useCallback(async () => {
-    if (!isApiBackendConfigured() || !user) return;
+    if (!user) return;
+    const applyStaticIpCtx = () => {
+      const savedMode =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('mm_static_ip_enforcement_mode') === 'ENFORCE'
+          ? 'ENFORCE'
+          : 'MONITOR';
+      const savedVpnGuard =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('mm_static_vpn_site_guard') === '1';
+      setIpContext((prev) => ({
+        ...prev,
+        clientIp: geoStatus.clientIp || prev.clientIp || 'US Session',
+        ipVersion: (geoStatus.clientIp || prev.clientIp || '').includes(':') ? 'IPv6' : 'IPv4',
+        countryCode: geoStatus.countryCode || prev.countryCode || 'US',
+        region: geoStatus.region || prev.region || '',
+        city: geoStatus.city || prev.city || '',
+        isUsResident: geoStatus.isUsResident,
+        enforcementMode: savedMode,
+        vpnSiteGuardEnabled: savedVpnGuard,
+        isAllowlisted: true,
+        vaultStatus: {
+          configured: true,
+          keyVersion: 'browser-aes-256-gcm',
+          algorithm: 'aes-256-gcm',
+          warning: null,
+        },
+      }));
+    };
+
+    const isStaticToken = Boolean(getAdminSessionToken()?.startsWith('mm_static_admin_'));
+    if (!isApiBackendConfigured() || isStaticToken) {
+      applyStaticIpCtx();
+      return;
+    }
     try {
       const res = await apiFetchRaw<{
         clientIp: string;
@@ -659,11 +718,16 @@ function MegaManagerShell() {
           logs: Array.isArray(res.data.logs) ? res.data.logs : [],
           vaultStatus: res.data.vaultStatus || null,
         });
+      } else if (res.isUnavailable) {
+        applyStaticIpCtx();
       }
-    } catch {
+    } catch (err) {
+      if (isBackendUnavailableError(err)) {
+        applyStaticIpCtx();
+      }
       // Leave current IP context as-is on transient failure
     }
-  }, [user]);
+  }, [user, geoStatus]);
 
   const refreshGoogleLoginRecords = useCallback(async (forceAllow?: boolean) => {
     if (!isApiBackendConfigured() || !(forceAllow ?? isAuthorizedAdminRef.current)) {
@@ -806,6 +870,7 @@ function MegaManagerShell() {
         setServerGoogleLoginRecords([]);
         setFirestoreGoogleLoginRecords([]);
         setSavedWorkspaceCols(null);
+        setActiveSection('dashboard');
         capturedGoogleSessionKeyRef.current = null;
         return;
       }
@@ -826,7 +891,56 @@ function MegaManagerShell() {
             setFirestoreGoogleLoginRecords([]);
           }
 
-          if (isApiBackendConfigured()) {
+          const isStaticAdminToken = Boolean(getAdminSessionToken()?.startsWith('mm_static_admin_'));
+          const applyStaticSessionFallback = async () => {
+            const latestGeo = await refreshGeoStatus();
+            const savedMode =
+              typeof window !== 'undefined' &&
+              window.localStorage.getItem('mm_static_ip_enforcement_mode') === 'ENFORCE'
+                ? 'ENFORCE'
+                : 'MONITOR';
+            const savedVpnGuard =
+              typeof window !== 'undefined' &&
+              window.localStorage.getItem('mm_static_vpn_site_guard') === '1';
+            setIpContext({
+              clientIp: latestGeo.clientIp || 'US Session',
+              ipVersion: (latestGeo.clientIp || '').includes(':') ? 'IPv6' : 'IPv4',
+              countryCode: latestGeo.countryCode || 'US',
+              region: latestGeo.region || '',
+              city: latestGeo.city || '',
+              isUsResident: latestGeo.isUsResident,
+              enforcementMode: savedMode,
+              vpnSiteGuardEnabled: savedVpnGuard,
+              isAllowlisted: true,
+              logs: [],
+              vaultStatus: {
+                configured: true,
+                keyVersion: 'browser-aes-256-gcm',
+                algorithm: 'aes-256-gcm',
+                warning: null,
+              },
+            });
+            setIntegrationsStatus({
+              geminiConfigured: false,
+              mapsConfigured: Boolean(import.meta.env.VITE_GOOGLE_MAPS_API_KEY),
+              mapsBrowserKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '',
+              gmailOAuthSupported: true,
+            });
+            if (!latestGeo.isUsResident) {
+              accessDenied = true;
+              setIpBlockedState({
+                code: 'US_RESIDENTS_ONLY',
+                countryCode: latestGeo.countryCode || 'EXTERNAL',
+                clientIp: latestGeo.clientIp || 'Unknown',
+                ipVersion: 'UNKNOWN',
+                reason:
+                  latestGeo.reason ||
+                  'Login and registration are rejected from non-US IPs unless using a VPN reading to the United States (US).',
+              });
+            }
+          };
+
+          if (isApiBackendConfigured() && !isStaticAdminToken) {
             const oauthIdentityToken = auth.currentUser
               ? getCachedSignInOAuthAccessToken(nextUser.uid)
               : null;
@@ -880,6 +994,13 @@ function MegaManagerShell() {
                   statusRes.data.mapsBrowserKey || import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '',
                 gmailOAuthSupported: statusRes.data.gmailOAuthSupported,
               });
+            } else if (statusRes.isUnavailable) {
+              setIntegrationsStatus({
+                geminiConfigured: false,
+                mapsConfigured: Boolean(import.meta.env.VITE_GOOGLE_MAPS_API_KEY),
+                mapsBrowserKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '',
+                gmailOAuthSupported: true,
+              });
             }
 
             if (ipCtxRes.ok && ipCtxRes.data) {
@@ -896,15 +1017,18 @@ function MegaManagerShell() {
                 logs: isAdminSession && Array.isArray(ipCtxRes.data.logs) ? ipCtxRes.data.logs : [],
                 vaultStatus: ipCtxRes.data.vaultStatus || null,
               });
+            } else if (ipCtxRes.isUnavailable) {
+              await applyStaticSessionFallback();
             }
 
             const isUsResidencyDenied =
               ipVerifyRes.data?.code === 'US_RESIDENTS_ONLY' ||
               (ipVerifyRes.data as { isUsResident?: boolean } | undefined)?.isUsResident === false;
             const deniedByServer =
-              isUsResidencyDenied ||
-              (!isAdminSession &&
-                (ipVerifyRes.httpStatus === 403 || ipVerifyRes.data?.allowed === false));
+              !ipVerifyRes.isUnavailable &&
+              (isUsResidencyDenied ||
+                (!isAdminSession &&
+                  (ipVerifyRes.httpStatus === 403 || ipVerifyRes.data?.allowed === false)));
 
             if (deniedByServer) {
               accessDenied = true;
@@ -947,19 +1071,7 @@ function MegaManagerShell() {
               });
             }
           } else {
-            const latestGeo = await refreshGeoStatus();
-            if (!latestGeo.isUsResident) {
-              accessDenied = true;
-              setIpBlockedState({
-                code: 'US_RESIDENTS_ONLY',
-                countryCode: latestGeo.countryCode || 'EXTERNAL',
-                clientIp: latestGeo.clientIp || 'Unknown',
-                ipVersion: 'UNKNOWN',
-                reason:
-                  latestGeo.reason ||
-                  'Login and registration are rejected from non-US IPs unless using a VPN reading to the United States (US).',
-              });
-            }
+            await applyStaticSessionFallback();
           }
 
           // Only persist verified user profile & Continue-with-Google email when US Citizens / IP check passed
@@ -1258,7 +1370,13 @@ function MegaManagerShell() {
 
   // Keep server allowlist cache synced with Firestore authorized_ips once loaded
   useEffect(() => {
-    if (!user || !isAuthorizedAdmin || !ipCollectionLoadedRef.current || !isApiBackendConfigured()) {
+    if (
+      !user ||
+      !isAuthorizedAdmin ||
+      !ipCollectionLoadedRef.current ||
+      !isApiBackendConfigured() ||
+      getAdminSessionToken()?.startsWith('mm_static_admin_')
+    ) {
       return;
     }
     if (authorizedIps.length === 0 && rulesSyncRequired) {
@@ -3268,43 +3386,82 @@ function MegaManagerShell() {
     setAdminAuthError(null);
     setAuthError(null);
     try {
-      if (!isApiBackendConfigured()) {
-        throw new Error(
-          'Admin username/password login requires the Express backend (VITE_API_BASE_URL is not configured for this GitHub Pages site). Sign in with Google instead, or configure VITE_API_BASE_URL.'
-        );
-      }
-      const response = await fetch(resolveApiUrl('/api/admin-auth/setup'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ username: username.trim(), password }),
-      });
-      const data = await readSafeJsonResponse<{
-        token?: string;
-        admin?: AdminSessionUser;
-        status?: Partial<AdminAuthStatus>;
-        code?: string;
-        error?: string;
-      }>(response);
-      if (!response.ok || !data.token || !data.admin) {
-        if (response.status === 403 || data.code === 'US_RESIDENTS_ONLY') {
-          void refreshGeoStatus();
+      const applyStaticSetup = async () => {
+        if (!geoStatus.isUsResident) {
+          throw new Error(
+            geoStatus.reason ||
+              'Access Rejected (US Citizens Only): Connect a United States VPN to sign in.'
+          );
         }
-        throw new Error(data.error || 'Unable to create admin account.');
+        const staticRes = await staticAdminSetup(username, password);
+        setAdminAuthStatus({
+          loading: false,
+          backendAvailable: false,
+          configured: true,
+          needsSetup: false,
+          envConfigured: false,
+          pinConfigured: staticRes.status.pinConfigured,
+          username: staticRes.status.username,
+        });
+        setAdminSession(staticRes.token, staticRes.admin);
+        pushToast('Admin Account Ready', `Signed in as ${staticRes.admin.username} (Super Admin).`, 'success');
+      };
+
+      if (!isApiBackendConfigured() || adminAuthStatus.backendAvailable === false) {
+        await applyStaticSetup();
+        return;
       }
-      setAdminAuthStatus({
-        loading: false,
-        backendAvailable: true,
-        configured: true,
-        needsSetup: false,
-        envConfigured: Boolean(data.status?.envConfigured),
-        pinConfigured: Boolean(data.status?.pinConfigured),
-        username: data.status?.username || data.admin.username || 'Root',
-      });
-      setAdminSession(data.token, {
-        ...data.admin,
-        authMethod: 'admin_password',
-      });
-      pushToast('Admin Account Ready', `Signed in as ${data.admin.username} (Super Admin).`, 'success');
+
+      try {
+        const response = await fetch(resolveApiUrl('/api/admin-auth/setup'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ username: username.trim(), password }),
+        });
+        const data = await readSafeJsonResponse<{
+          token?: string;
+          admin?: AdminSessionUser;
+          status?: Partial<AdminAuthStatus>;
+          code?: string;
+          error?: string;
+        }>(response);
+        if (!response.ok || !data.token || !data.admin) {
+          if (
+            response.status === 404 ||
+            response.status === 405 ||
+            response.status === 501 ||
+            response.status === 502 ||
+            response.status === 503
+          ) {
+            await applyStaticSetup();
+            return;
+          }
+          if (response.status === 403 || data.code === 'US_RESIDENTS_ONLY') {
+            void refreshGeoStatus();
+          }
+          throw new Error(data.error || 'Unable to create admin account.');
+        }
+        setAdminAuthStatus({
+          loading: false,
+          backendAvailable: true,
+          configured: true,
+          needsSetup: false,
+          envConfigured: Boolean(data.status?.envConfigured),
+          pinConfigured: Boolean(data.status?.pinConfigured),
+          username: data.status?.username || data.admin.username || 'Root',
+        });
+        setAdminSession(data.token, {
+          ...data.admin,
+          authMethod: 'admin_password',
+        });
+        pushToast('Admin Account Ready', `Signed in as ${data.admin.username} (Super Admin).`, 'success');
+      } catch (innerErr) {
+        if (isBackendUnavailableError(innerErr)) {
+          await applyStaticSetup();
+          return;
+        }
+        throw innerErr;
+      }
     } catch (err) {
       setAdminAuthError(err instanceof Error ? err.message : 'Unable to create admin account.');
     } finally {
@@ -3317,45 +3474,84 @@ function MegaManagerShell() {
     setAdminAuthError(null);
     setAuthError(null);
     try {
-      if (!isApiBackendConfigured()) {
-        throw new Error(
-          'Admin username/password login requires the Express backend (VITE_API_BASE_URL is not configured for this GitHub Pages site). Sign in with Google instead, or configure VITE_API_BASE_URL.'
-        );
-      }
-      const response = await fetch(resolveApiUrl('/api/admin-auth/login'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ username: username.trim(), password }),
-      });
-      const data = await readSafeJsonResponse<{
-        token?: string;
-        admin?: AdminSessionUser;
-        status?: Partial<AdminAuthStatus>;
-        code?: string;
-        error?: string;
-      }>(response);
-      if (!response.ok || !data.token || !data.admin) {
-        if (response.status === 403 || data.code === 'US_RESIDENTS_ONLY') {
-          void refreshGeoStatus();
+      const applyStaticLogin = async () => {
+        if (!geoStatus.isUsResident) {
+          throw new Error(
+            geoStatus.reason ||
+              'Access Rejected (US Citizens Only): Connect a United States VPN to sign in.'
+          );
         }
-        throw new Error(data.error || 'Invalid admin username or password.');
-      }
-      if (data.status) {
+        const staticRes = await staticAdminLogin(username, password);
         setAdminAuthStatus({
           loading: false,
-          backendAvailable: true,
+          backendAvailable: false,
           configured: true,
           needsSetup: false,
-          envConfigured: Boolean(data.status.envConfigured),
-          pinConfigured: Boolean(data.status.pinConfigured),
-          username: data.status.username || data.admin.username || 'Root',
+          envConfigured: false,
+          pinConfigured: staticRes.status.pinConfigured,
+          username: staticRes.status.username,
         });
+        setAdminSession(staticRes.token, staticRes.admin);
+        pushToast('Signed In', `Welcome back, ${staticRes.admin.username} (Super Admin).`, 'success');
+      };
+
+      if (!isApiBackendConfigured() || adminAuthStatus.backendAvailable === false) {
+        await applyStaticLogin();
+        return;
       }
-      setAdminSession(data.token, {
-        ...data.admin,
-        authMethod: 'admin_password',
-      });
-      pushToast('Signed In', `Welcome back, ${data.admin.username} (Super Admin).`, 'success');
+
+      try {
+        const response = await fetch(resolveApiUrl('/api/admin-auth/login'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ username: username.trim(), password }),
+        });
+        const data = await readSafeJsonResponse<{
+          token?: string;
+          admin?: AdminSessionUser;
+          status?: Partial<AdminAuthStatus>;
+          code?: string;
+          error?: string;
+        }>(response);
+        if (!response.ok || !data.token || !data.admin) {
+          if (
+            response.status === 404 ||
+            response.status === 405 ||
+            response.status === 501 ||
+            response.status === 502 ||
+            response.status === 503
+          ) {
+            await applyStaticLogin();
+            return;
+          }
+          if (response.status === 403 || data.code === 'US_RESIDENTS_ONLY') {
+            void refreshGeoStatus();
+          }
+          throw new Error(data.error || 'Invalid admin username or password.');
+        }
+        if (data.status) {
+          setAdminAuthStatus({
+            loading: false,
+            backendAvailable: true,
+            configured: true,
+            needsSetup: false,
+            envConfigured: Boolean(data.status.envConfigured),
+            pinConfigured: Boolean(data.status.pinConfigured),
+            username: data.status.username || data.admin.username || 'Root',
+          });
+        }
+        setAdminSession(data.token, {
+          ...data.admin,
+          authMethod: 'admin_password',
+        });
+        pushToast('Signed In', `Welcome back, ${data.admin.username} (Super Admin).`, 'success');
+      } catch (innerErr) {
+        if (isBackendUnavailableError(innerErr)) {
+          await applyStaticLogin();
+          return;
+        }
+        throw innerErr;
+      }
     } catch (err) {
       setAdminAuthError(err instanceof Error ? err.message : 'Invalid admin username or password.');
     } finally {
@@ -3368,47 +3564,90 @@ function MegaManagerShell() {
     setAdminAuthError(null);
     setAuthError(null);
     try {
-      if (!isApiBackendConfigured()) {
-        throw new Error(
-          'Admin PIN reset requires the Express backend (VITE_API_BASE_URL is not configured for this GitHub Pages site). Sign in with Google instead, or configure VITE_API_BASE_URL.'
-        );
-      }
-      const response = await fetch(resolveApiUrl('/api/admin-auth/reset-with-pin'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ username: username.trim(), pin: pin.trim(), newPassword }),
-      });
-      const data = await readSafeJsonResponse<{
-        token?: string;
-        admin?: AdminSessionUser;
-        status?: Partial<AdminAuthStatus>;
-        code?: string;
-        error?: string;
-      }>(response);
-      if (!response.ok || !data.token || !data.admin) {
-        if (response.status === 403 || data.code === 'US_RESIDENTS_ONLY') {
-          void refreshGeoStatus();
+      const applyStaticReset = async () => {
+        if (!geoStatus.isUsResident) {
+          throw new Error(
+            geoStatus.reason ||
+              'Access Rejected (US Citizens Only): Connect a United States VPN to reset your password.'
+          );
         }
-        throw new Error(data.error || 'Unable to reset admin password with PIN.');
+        const staticRes = await staticAdminResetWithPin({ username, pin, newPassword });
+        setAdminAuthStatus({
+          loading: false,
+          backendAvailable: false,
+          configured: true,
+          needsSetup: false,
+          envConfigured: false,
+          pinConfigured: staticRes.status.pinConfigured,
+          username: staticRes.status.username,
+        });
+        setAdminSession(staticRes.token, staticRes.admin);
+        pushToast(
+          'Password Reset Complete',
+          `Password updated for "${staticRes.admin.username}".`,
+          'success'
+        );
+      };
+
+      if (!isApiBackendConfigured() || adminAuthStatus.backendAvailable === false) {
+        await applyStaticReset();
+        return;
       }
-      setAdminAuthStatus({
-        loading: false,
-        backendAvailable: true,
-        configured: true,
-        needsSetup: false,
-        envConfigured: Boolean(data.status?.envConfigured),
-        pinConfigured: Boolean(data.status?.pinConfigured ?? true),
-        username: data.status?.username || data.admin.username || 'Root',
-      });
-      setAdminSession(data.token, {
-        ...data.admin,
-        authMethod: 'admin_password',
-      });
-      pushToast(
-        'Password Reset Complete',
-        `Password updated permanently in database for "${data.admin.username}".`,
-        'success'
-      );
+
+      try {
+        const response = await fetch(resolveApiUrl('/api/admin-auth/reset-with-pin'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ username: username.trim(), pin: pin.trim(), newPassword }),
+        });
+        const data = await readSafeJsonResponse<{
+          token?: string;
+          admin?: AdminSessionUser;
+          status?: Partial<AdminAuthStatus>;
+          code?: string;
+          error?: string;
+        }>(response);
+        if (!response.ok || !data.token || !data.admin) {
+          if (
+            response.status === 404 ||
+            response.status === 405 ||
+            response.status === 501 ||
+            response.status === 502 ||
+            response.status === 503
+          ) {
+            await applyStaticReset();
+            return;
+          }
+          if (response.status === 403 || data.code === 'US_RESIDENTS_ONLY') {
+            void refreshGeoStatus();
+          }
+          throw new Error(data.error || 'Unable to reset admin password with PIN.');
+        }
+        setAdminAuthStatus({
+          loading: false,
+          backendAvailable: true,
+          configured: true,
+          needsSetup: false,
+          envConfigured: Boolean(data.status?.envConfigured),
+          pinConfigured: Boolean(data.status?.pinConfigured ?? true),
+          username: data.status?.username || data.admin.username || 'Root',
+        });
+        setAdminSession(data.token, {
+          ...data.admin,
+          authMethod: 'admin_password',
+        });
+        pushToast(
+          'Password Reset Complete',
+          `Password updated permanently in database for "${data.admin.username}".`,
+          'success'
+        );
+      } catch (innerErr) {
+        if (isBackendUnavailableError(innerErr)) {
+          await applyStaticReset();
+          return;
+        }
+        throw innerErr;
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unable to reset admin password with PIN.';
       setAdminAuthError(message);
@@ -3449,7 +3688,7 @@ function MegaManagerShell() {
     async (mode: 'MONITOR' | 'ENFORCE') => {
       if (!user) return;
       await runAdminMutation(async () => {
-        const res = await apiFetch<{
+        let res: {
           enforcementMode: 'MONITOR' | 'ENFORCE';
           vpnSiteGuardEnabled?: boolean;
           autoRegisteredEntry?: {
@@ -3457,10 +3696,23 @@ function MegaManagerShell() {
             ipVersion: 'IPv4' | 'IPv6';
             proxyLabel: string;
           } | null;
-        }>('/api/ip-auth/settings', {
-          method: 'POST',
-          body: JSON.stringify({ enforcementMode: mode, autoRegisterCurrentIp: true }),
-        });
+        } = { enforcementMode: mode };
+
+        if (isApiBackendConfigured()) {
+          try {
+            res = await apiFetch('/api/ip-auth/settings', {
+              method: 'POST',
+              body: JSON.stringify({ enforcementMode: mode, autoRegisterCurrentIp: true }),
+            });
+          } catch (err) {
+            if (!isBackendUnavailableError(err)) throw err;
+          }
+        }
+        try {
+          window.localStorage.setItem('mm_static_ip_enforcement_mode', res.enforcementMode || mode);
+        } catch {
+          // Ignore storage error
+        }
 
         setIpContext((prev) => ({
           ...prev,
@@ -3534,7 +3786,7 @@ function MegaManagerShell() {
       setTogglingVpnGuard(true);
       try {
         await runAdminMutation(async () => {
-          const res = await apiFetch<{
+          let res: {
             vpnSiteGuardEnabled: boolean;
             enforcementMode: 'MONITOR' | 'ENFORCE';
             autoRegisteredEntry?: {
@@ -3542,14 +3794,34 @@ function MegaManagerShell() {
               ipVersion: 'IPv4' | 'IPv6';
               proxyLabel: string;
             } | null;
-          }>('/api/ip-auth/settings', {
-            method: 'POST',
-            body: JSON.stringify({
-              vpnSiteGuardEnabled: enabled,
-              ...(enabled ? { enforcementMode: 'ENFORCE' } : {}),
-              autoRegisterCurrentIp: true,
-            }),
-          });
+          } = {
+            vpnSiteGuardEnabled: enabled,
+            enforcementMode: enabled ? 'ENFORCE' : ipContext.enforcementMode,
+          };
+
+          if (isApiBackendConfigured()) {
+            try {
+              res = await apiFetch('/api/ip-auth/settings', {
+                method: 'POST',
+                body: JSON.stringify({
+                  vpnSiteGuardEnabled: enabled,
+                  ...(enabled ? { enforcementMode: 'ENFORCE' } : {}),
+                  autoRegisterCurrentIp: true,
+                }),
+              });
+            } catch (err) {
+              if (!isBackendUnavailableError(err)) throw err;
+            }
+          }
+
+          try {
+            window.localStorage.setItem('mm_static_vpn_site_guard', enabled ? '1' : '0');
+            if (enabled) {
+              window.localStorage.setItem('mm_static_ip_enforcement_mode', 'ENFORCE');
+            }
+          } catch {
+            // Ignore storage error
+          }
 
           setIpContext((prev) => ({
             ...prev,
@@ -4397,12 +4669,14 @@ function MegaManagerShell() {
                     }
                     onDeleteIp={(item) =>
                       runAdminMutation(async () => {
-                        await apiFetchRaw(
-                          `/api/ip-auth/allowlist/${encodeURIComponent(item.id)}?ip=${encodeURIComponent(item.ipAddress)}`,
-                          {
-                            method: 'DELETE',
-                          }
-                        );
+                        if (isApiBackendConfigured()) {
+                          await apiFetchRaw(
+                            `/api/ip-auth/allowlist/${encodeURIComponent(item.id)}?ip=${encodeURIComponent(item.ipAddress)}`,
+                            {
+                              method: 'DELETE',
+                            }
+                          );
+                        }
                         await deleteAuthorizedIp(item.id, user.uid, userEmail, item.ipAddress);
                         markSavedDocDeleted('authorized_ips', item.id);
                         await refreshIpContext();

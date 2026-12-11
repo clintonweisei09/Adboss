@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   exportAccountsToCsv,
@@ -53,6 +54,30 @@ import {
   setIpEnforcementMode,
   setVpnSiteGuardEnabled,
 } from '../src/server/ipAuthService.ts';
+import {
+  clearAdminSession,
+  setAdminSession,
+} from '../src/lib/adminSession.ts';
+import {
+  adminWorkspaceAddDoc,
+  adminWorkspaceDeleteDoc,
+  adminWorkspaceGetDoc,
+  adminWorkspaceUpdateDoc,
+  clearStaticAdminWorkspaceForTests,
+  ensureAdminWorkspaceHydrated,
+} from '../src/lib/adminWorkspaceClient.ts';
+import {
+  BOOTSTRAP_ROOT_HASH,
+  BOOTSTRAP_ROOT_SALT,
+  BOOTSTRAP_ROOT_USERNAME,
+  clearStaticAdminAuthForTests,
+  deriveScryptHex,
+  getStaticAdminAuthStatus,
+  staticAdminChangePassword,
+  staticAdminLogin,
+  staticAdminResetWithPin,
+  staticAdminSetPin,
+} from '../src/lib/staticAdminAuth.ts';
 import type { AdvertiserAccount, AuthorizedIpRecord } from '../src/types/megamanager.ts';
 
 const TEST_SAMPLE_ACCOUNTS_CSV = [
@@ -2125,5 +2150,158 @@ describe('Static-host US-only Geo-IP check and safe JSON response parsing', () =
     await expect(readSafeJsonResponse(okJsonResp)).resolves.toEqual({ ok: true, token: 'abc' });
   });
 });
+
+function installMockWindowStorage(): () => void {
+  const store = new Map<string, string>();
+  const prevWindow = (globalThis as { window?: unknown }).window;
+  const mockLocalStorage: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, value);
+    },
+  };
+  (globalThis as { window?: unknown }).window = {
+    location: { hostname: 'clintonweisei09.github.io' },
+    localStorage: mockLocalStorage,
+  };
+  return () => {
+    if (prevWindow === undefined) {
+      delete (globalThis as { window?: unknown }).window;
+    } else {
+      (globalThis as { window?: unknown }).window = prevWindow;
+    }
+  };
+}
+
+describe('Static Super Admin scrypt auth and offline workspace CRUD', () => {
+  it('matches Node scryptSync output byte-for-byte with deriveScryptHex', async () => {
+    const sampleSalt = 'f0e1d2c3b4a5968778695a4b3c2d1e0f';
+    const expected = crypto.scryptSync('SampleStaticPass!2026', sampleSalt, 64).toString('hex');
+    const actual = await deriveScryptHex('SampleStaticPass!2026', sampleSalt);
+    expect(actual).toBe(expected);
+
+    const bootstrapActual = await deriveScryptHex('Root@123', BOOTSTRAP_ROOT_SALT);
+    expect(bootstrapActual).toBe(BOOTSTRAP_ROOT_HASH);
+  });
+
+  it('authenticates Root on static hosts, supports password rotation, PIN setup, and PIN reset', async () => {
+    const restoreWindow = installMockWindowStorage();
+    clearStaticAdminAuthForTests();
+
+    try {
+      expect(getStaticAdminAuthStatus()).toMatchObject({
+        configured: true,
+        needsSetup: false,
+        pinConfigured: false,
+        username: BOOTSTRAP_ROOT_USERNAME,
+      });
+
+      const session = await staticAdminLogin('Root', 'Root@123');
+      expect(session.token).toMatch(/^mm_static_admin_/);
+      expect(session.admin).toMatchObject({
+        uid: 'admin_local_root',
+        username: 'Root',
+        role: 'super_admin',
+        emailVerified: true,
+        authMethod: 'admin_password',
+      });
+
+      await expect(staticAdminLogin('Root', 'WrongPass!')).rejects.toThrow(
+        /Invalid admin username or password/i
+      );
+
+      await staticAdminSetPin({
+        currentPassword: 'Root@123',
+        pin: '2026PIN',
+      });
+      expect(getStaticAdminAuthStatus().pinConfigured).toBe(true);
+
+      await staticAdminChangePassword({
+        currentPassword: 'Root@123',
+        newUsername: 'Root',
+        newPassword: 'UpdatedStatic!2026',
+      });
+      await expect(staticAdminLogin('Root', 'Root@123')).rejects.toThrow();
+      const updatedSession = await staticAdminLogin('Root', 'UpdatedStatic!2026');
+      expect(updatedSession.admin.username).toBe('Root');
+
+      const resetSession = await staticAdminResetWithPin({
+        username: 'Root',
+        pin: '2026PIN',
+        newPassword: 'PinRecovered!2026',
+      });
+      expect(resetSession.token).toMatch(/^mm_static_admin_/);
+      await expect(staticAdminLogin('Root', 'UpdatedStatic!2026')).rejects.toThrow();
+      const postReset = await staticAdminLogin('Root', 'PinRecovered!2026');
+      expect(postReset.admin.role).toBe('super_admin');
+    } finally {
+      clearStaticAdminAuthForTests();
+      restoreWindow();
+    }
+  });
+
+  it('hydrates static admin workspace from snapshot and persists CRUD mutations in localStorage', async () => {
+    const restoreWindow = installMockWindowStorage();
+    clearStaticAdminWorkspaceForTests();
+    clearAdminSession();
+
+    try {
+      setAdminSession('mm_static_admin_test_token', {
+        uid: 'admin_local_root',
+        username: 'Root',
+        email: 'hpokenya@gmail.com',
+        displayName: 'Root (Super Admin)',
+        role: 'super_admin',
+        emailVerified: true,
+        authMethod: 'admin_password',
+      });
+
+      await ensureAdminWorkspaceHydrated(true);
+      const created = await adminWorkspaceAddDoc('advertiser_accounts', {
+        ownerId: 'admin_local_root',
+        accountCode: 'MP-STATIC-01',
+        advertiserName: 'Static Test Studio',
+        email: 'static.studio@gmail.com',
+        status: 'ACTIVE',
+        environment: 'production',
+        createdAt: { __serverTimestamp: true },
+      });
+
+      const fetched = await adminWorkspaceGetDoc('advertiser_accounts', created.id);
+      expect(fetched.exists()).toBe(true);
+      expect(fetched.data()?.advertiserName).toBe('Static Test Studio');
+      expect((fetched.data()?.createdAt as { seconds?: number })?.seconds).toBeTypeOf('number');
+
+      await adminWorkspaceUpdateDoc('advertiser_accounts', created.id, {
+        status: 'PAUSED',
+      });
+      const afterUpdate = await adminWorkspaceGetDoc('advertiser_accounts', created.id);
+      expect(afterUpdate.data()?.status).toBe('PAUSED');
+
+      await adminWorkspaceDeleteDoc('advertiser_accounts', created.id);
+      const afterDelete = await adminWorkspaceGetDoc('advertiser_accounts', created.id);
+      expect(afterDelete.exists()).toBe(false);
+    } finally {
+      clearAdminSession();
+      clearStaticAdminWorkspaceForTests();
+      restoreWindow();
+    }
+  });
+});
+
 
 

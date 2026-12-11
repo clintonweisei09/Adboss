@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { CategoryHomepage } from './CategoryHomepage.tsx';
 import { StatusLabel } from './StatusLabel.tsx';
-import { apiFetch } from '../lib/apiClient.ts';
+import { apiFetch, isApiBackendConfigured, isBackendUnavailableError } from '../lib/apiClient.ts';
 import { AUTHORIZED_ADMIN_EMAIL } from '../lib/accessControl.ts';
 import { DISPLAY_COLORS } from '../lib/displayStyles.ts';
 import type {
@@ -63,16 +63,84 @@ export function IntegrationsView({
   });
 
   const loadIntegrations = async () => {
+    if (!isApiBackendConfigured()) {
+      setIntegrations([
+        {
+          category: 'SMS_OTP',
+          title: 'SMS OTP Verification',
+          providerName: 'Twilio Verify',
+          enabled: false,
+          configured: false,
+          connectionStatus: 'DISABLED',
+          configurationStatus: 'NOT_CONFIGURED',
+          lastConnectionCheck: null,
+          lastCheckMessage: 'Static host mode — configure VITE_API_BASE_URL for live provider checks.',
+          missingEnvVars: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_VERIFY_SERVICE_SID'],
+          optionalEnvVars: ['SMS_PROVIDER_NAME'],
+          instructions: ['Deploy the Express backend and set TWILIO_* environment variables.'],
+          officialPortalUrl: 'https://www.twilio.com/docs/verify/api',
+        },
+        {
+          category: 'AGE_VERIFICATION',
+          title: '18+ Age Assurance',
+          providerName: 'AgeSmart / Age Verifier',
+          enabled: false,
+          configured: false,
+          connectionStatus: 'DISABLED',
+          configurationStatus: 'NOT_CONFIGURED',
+          lastConnectionCheck: null,
+          lastCheckMessage: 'Static host mode — configure VITE_API_BASE_URL for live provider checks.',
+          missingEnvVars: ['AGESMART_API_KEY'],
+          optionalEnvVars: ['AGESMART_BASE_URL', 'AGE_VERIFIER_API_KEY'],
+          instructions: ['Deploy the Express backend and set AGESMART_API_KEY.'],
+          officialPortalUrl: 'https://agesmart.eu',
+        },
+        {
+          category: 'IDENTITY',
+          title: 'Identity Verification',
+          providerName: 'Identity Provider',
+          enabled: false,
+          configured: false,
+          connectionStatus: 'DISABLED',
+          configurationStatus: 'NOT_CONFIGURED',
+          lastConnectionCheck: null,
+          lastCheckMessage: 'Static host mode — configure VITE_API_BASE_URL for live provider checks.',
+          missingEnvVars: ['IDENTITY_PROVIDER_API_KEY'],
+          optionalEnvVars: ['IDENTITY_PROVIDER_BASE_URL', 'IDENTITY_PROVIDER_NAME'],
+          instructions: ['Deploy the Express backend and set IDENTITY_PROVIDER_API_KEY.'],
+          officialPortalUrl: 'https://stripe.com/docs/identity',
+        },
+        {
+          category: 'KYC',
+          title: 'Business / KYC',
+          providerName: 'KYC Provider',
+          enabled: false,
+          configured: false,
+          connectionStatus: 'DISABLED',
+          configurationStatus: 'NOT_CONFIGURED',
+          lastConnectionCheck: null,
+          lastCheckMessage: 'Static host mode — configure VITE_API_BASE_URL for live provider checks.',
+          missingEnvVars: ['KYC_PROVIDER_API_KEY'],
+          optionalEnvVars: ['KYC_PROVIDER_BASE_URL', 'KYC_PROVIDER_NAME'],
+          instructions: ['Deploy the Express backend and set KYC_PROVIDER_API_KEY.'],
+          officialPortalUrl: 'https://withpersona.com/docs',
+        },
+      ]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await apiFetch<IntegrationsOverviewResponse>('/api/integrations');
       setIntegrations(res.integrations || []);
     } catch (err) {
-      onNotify(
-        'Integration Refresh Failed',
-        err instanceof Error ? err.message : 'Unable to fetch optional integration status.',
-        'warning'
-      );
+      if (!isBackendUnavailableError(err)) {
+        onNotify(
+          'Integration Refresh Failed',
+          err instanceof Error ? err.message : 'Unable to fetch optional integration status.',
+          'warning'
+        );
+      }
     } finally {
       setLoading(false);
     }

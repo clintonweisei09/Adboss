@@ -15,7 +15,8 @@ import {
 import { CategoryHomepage } from './CategoryHomepage.tsx';
 import { StatusLabel } from './StatusLabel.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
-import { apiFetch, apiFetchRaw } from '../lib/apiClient.ts';
+import { apiFetch, apiFetchRaw, isApiBackendConfigured, isBackendUnavailableError } from '../lib/apiClient.ts';
+import { generateClientProfileToken } from '../lib/clientCredentialVault.ts';
 import { DISPLAY_COLORS } from '../lib/displayStyles.ts';
 import { ADMIN_ONLY_ERROR_MESSAGE } from '../lib/accessControl.ts';
 import type {
@@ -128,6 +129,7 @@ export function TokenManagementView({
   const [verificationProviders, setVerificationProviders] = useState<VerificationProviderStatusItem[]>([]);
 
   useEffect(() => {
+    if (!isApiBackendConfigured()) return;
     void apiFetch<VerificationProvidersResponse>('/api/verifications/providers')
       .then((res) => setVerificationProviders(res.providers || []))
       .catch(() => {});
@@ -177,7 +179,7 @@ export function TokenManagementView({
 
     setGenerating(true);
     try {
-      const generated = await apiFetch<{
+      let generated: {
         plaintextTokenOnce: string;
         tokenPrefix: string;
         tokenHash: string;
@@ -187,17 +189,45 @@ export function TokenManagementView({
         validityDays: number | null;
         scopes: string[];
         rateLimitPerMin: number;
-      }>('/api/tokens/generate', {
-        method: 'POST',
-        body: JSON.stringify({
-          ttlDays: isNeverExpires || isCustomDate ? null : safeTtlDays,
-          expirationType,
-          customExpiresAt: isCustomDate ? customExpirationDate : undefined,
-          neverExpires: isNeverExpires,
+      };
+      const buildLocalToken = async () => {
+        const base = await generateClientProfileToken({
           scopes: selectedScopes,
           rateLimitPerMin: safeRateLimit,
-        }),
-      });
+        });
+        const expiresAt = isNeverExpires
+          ? 'NEVER_EXPIRES'
+          : isCustomDate && customExpirationDate
+          ? new Date(customExpirationDate).toISOString()
+          : new Date(Date.now() + safeTtlDays * 24 * 60 * 60 * 1000).toISOString();
+        return {
+          ...base,
+          expiresAt,
+          expirationType,
+          neverExpires: isNeverExpires,
+          validityDays: isNeverExpires || isCustomDate ? null : safeTtlDays,
+        };
+      };
+      if (isApiBackendConfigured()) {
+        try {
+          generated = await apiFetch('/api/tokens/generate', {
+            method: 'POST',
+            body: JSON.stringify({
+              ttlDays: isNeverExpires || isCustomDate ? null : safeTtlDays,
+              expirationType,
+              customExpiresAt: isCustomDate ? customExpirationDate : undefined,
+              neverExpires: isNeverExpires,
+              scopes: selectedScopes,
+              rateLimitPerMin: safeRateLimit,
+            }),
+          });
+        } catch (err) {
+          if (!isBackendUnavailableError(err)) throw err;
+          generated = await buildLocalToken();
+        }
+      } else {
+        generated = await buildLocalToken();
+      }
 
       await onCreateTokenRecord({
         label: cleanLabel.slice(0, 100),
@@ -243,10 +273,16 @@ export function TokenManagementView({
     setBusyAction(true);
     try {
       if (mode === 'REVOKE') {
-        await apiFetch('/api/tokens/revoke', {
-          method: 'POST',
-          body: JSON.stringify({ tokenHash: cred.tokenHash }),
-        });
+        if (isApiBackendConfigured()) {
+          try {
+            await apiFetch('/api/tokens/revoke', {
+              method: 'POST',
+              body: JSON.stringify({ tokenHash: cred.tokenHash }),
+            });
+          } catch (err) {
+            if (!isBackendUnavailableError(err)) throw err;
+          }
+        }
         await onRevokeTokenWithRecord(cred, revocationReason.trim() || 'Revoked by administrator');
         onNotify('Token Revoked', `"${cred.label}" is now permanently revoked.`, 'info');
       } else {
@@ -254,7 +290,7 @@ export function TokenManagementView({
           Boolean(cred.neverExpires) ||
           cred.expiresAt === 'NEVER_EXPIRES' ||
           (cred.expirationType !== 'DAYS' && cred.expirationType !== 'CUSTOM_DATE' && cred.validityDays == null);
-        const rotated = await apiFetch<{
+        let rotated: {
           plaintextTokenOnce: string;
           tokenPrefix: string;
           tokenHash: string;
@@ -263,16 +299,42 @@ export function TokenManagementView({
           neverExpires: boolean;
           validityDays: number | null;
           rateLimitPerMin: number;
-        }>('/api/tokens/generate', {
-          method: 'POST',
-          body: JSON.stringify({
-            ttlDays: isCredUnlimited ? null : (cred.validityDays ?? 90),
-            expirationType: isCredUnlimited ? 'NEVER_EXPIRES' : (cred.expirationType || 'DAYS'),
-            neverExpires: isCredUnlimited,
+        };
+        const buildLocalRotation = async () => {
+          const base = await generateClientProfileToken({
             scopes: cred.scopes,
             rateLimitPerMin: cred.rateLimitPerMin || 30,
-          }),
-        });
+          });
+          const validityDays = isCredUnlimited ? null : (cred.validityDays ?? 90);
+          return {
+            ...base,
+            expiresAt: isCredUnlimited
+              ? 'NEVER_EXPIRES'
+              : new Date(Date.now() + (validityDays ?? 90) * 24 * 60 * 60 * 1000).toISOString(),
+            expirationType: (isCredUnlimited ? 'NEVER_EXPIRES' : (cred.expirationType || 'DAYS')) as TokenExpirationType,
+            neverExpires: isCredUnlimited,
+            validityDays,
+          };
+        };
+        if (isApiBackendConfigured()) {
+          try {
+            rotated = await apiFetch('/api/tokens/generate', {
+              method: 'POST',
+              body: JSON.stringify({
+                ttlDays: isCredUnlimited ? null : (cred.validityDays ?? 90),
+                expirationType: isCredUnlimited ? 'NEVER_EXPIRES' : (cred.expirationType || 'DAYS'),
+                neverExpires: isCredUnlimited,
+                scopes: cred.scopes,
+                rateLimitPerMin: cred.rateLimitPerMin || 30,
+              }),
+            });
+          } catch (err) {
+            if (!isBackendUnavailableError(err)) throw err;
+            rotated = await buildLocalRotation();
+          }
+        } else {
+          rotated = await buildLocalRotation();
+        }
 
         await onUpdateTokenRecord(
           cred.id,
@@ -308,21 +370,103 @@ export function TokenManagementView({
       setVerifyResult('No internal token record selected.');
       return;
     }
-    try {
-      const rawRes = await apiFetchRaw<TokenVerifyPolicyResponse>('/api/tokens/verify', {
-        method: 'POST',
-        body: JSON.stringify({
-          candidate: verifyCandidate.trim(),
-          expectedHash: target.tokenHash,
-          status: target.status,
+    const verifyLocally = async (): Promise<TokenVerifyPolicyResponse> => {
+      const candidate = verifyCandidate.trim();
+      const digest = await globalThis.crypto.subtle.digest(
+        'SHA-256',
+        new TextEncoder().encode(candidate)
+      );
+      const candidateHash = Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+      const neverExpires = Boolean(target.neverExpires) || target.expiresAt === 'NEVER_EXPIRES';
+      const limit = target.rateLimitPerMin || 30;
+      const scopeAuthorized = !verifyScope || target.scopes.includes(verifyScope);
+      if (target.status === 'REVOKED') {
+        return {
+          valid: false,
+          outcome: 'REVOKED',
+          reason: 'Token has been permanently revoked.',
+          neverExpires,
           expiresAt: target.expiresAt,
-          neverExpires: Boolean(target.neverExpires) || target.expiresAt === 'NEVER_EXPIRES',
-          scopes: target.scopes,
-          requiredScope: verifyScope || undefined,
-          rateLimitPerMin: target.rateLimitPerMin || 30,
-        }),
-      });
-      const res = rawRes.data;
+          scopeAuthorized,
+          rateLimitRemaining: limit,
+          rateLimitLimit: limit,
+          retryAfterSeconds: 0,
+        };
+      }
+      if (!neverExpires && Date.parse(target.expiresAt) <= Date.now()) {
+        return {
+          valid: false,
+          outcome: 'EXPIRED',
+          reason: 'Token lifetime has expired.',
+          neverExpires,
+          expiresAt: target.expiresAt,
+          scopeAuthorized,
+          rateLimitRemaining: limit,
+          rateLimitLimit: limit,
+          retryAfterSeconds: 0,
+        };
+      }
+      if (!candidate || candidateHash !== target.tokenHash) {
+        return {
+          valid: false,
+          outcome: 'REJECTED',
+          reason: 'SHA-256 hash does not match stored token digest.',
+          neverExpires,
+          expiresAt: target.expiresAt,
+          scopeAuthorized,
+          rateLimitRemaining: limit,
+          rateLimitLimit: limit,
+          retryAfterSeconds: 0,
+        };
+      }
+      if (!scopeAuthorized) {
+        return {
+          valid: false,
+          outcome: 'REJECTED',
+          reason: `Token lacks required scope "${verifyScope}".`,
+          neverExpires,
+          expiresAt: target.expiresAt,
+          scopeAuthorized: false,
+          rateLimitRemaining: limit,
+          rateLimitLimit: limit,
+          retryAfterSeconds: 0,
+        };
+      }
+      return {
+        valid: true,
+        outcome: 'ALLOWED',
+        reason: 'SHA-256 token digest and scope policy verified.',
+        neverExpires,
+        expiresAt: target.expiresAt,
+        scopeAuthorized: true,
+        rateLimitRemaining: Math.max(0, limit - 1),
+        rateLimitLimit: limit,
+        retryAfterSeconds: 0,
+      };
+    };
+
+    try {
+      let res: TokenVerifyPolicyResponse;
+      if (isApiBackendConfigured()) {
+        const rawRes = await apiFetchRaw<TokenVerifyPolicyResponse>('/api/tokens/verify', {
+          method: 'POST',
+          body: JSON.stringify({
+            candidate: verifyCandidate.trim(),
+            expectedHash: target.tokenHash,
+            status: target.status,
+            expiresAt: target.expiresAt,
+            neverExpires: Boolean(target.neverExpires) || target.expiresAt === 'NEVER_EXPIRES',
+            scopes: target.scopes,
+            requiredScope: verifyScope || undefined,
+            rateLimitPerMin: target.rateLimitPerMin || 30,
+          }),
+        });
+        res = rawRes.isUnavailable ? await verifyLocally() : rawRes.data;
+      } else {
+        res = await verifyLocally();
+      }
       setVerifyResult(
         `${res.outcome}: ${res.reason} (Rate remaining: ${res.rateLimitRemaining}/${res.rateLimitLimit} req/min)`
       );

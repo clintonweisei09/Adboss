@@ -373,22 +373,6 @@ export function AuthGateScreen({
 
               {/* Admin Username & Password Form (or First-Run Claim / PIN Reset) */}
               {(onAdminLogin || onAdminSetup || onAdminResetWithPin) && (
-                adminAuthStatus.backendAvailable === false ? (
-                  <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 shadow-xs space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
-                        <KeyRound className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                        Admin Account Login
-                      </span>
-                      <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70">
-                        Static Host
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                      Admin username/password login requires the Express backend (<span className="font-mono">VITE_API_BASE_URL</span> is not configured for this GitHub Pages site). Use <strong>Continue with Google</strong> below to sign in.
-                    </p>
-                  </div>
-                ) : (
                 <form
                   onSubmit={(e) => void handleSubmit(e)}
                   className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 shadow-xs space-y-3"
@@ -429,15 +413,15 @@ export function AuthGateScreen({
                   {needsSetup && (
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                       Claim the <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">Root</span>{' '}
-                      account by choosing your password below (stored hashed with scrypt in the database).
+                      account by choosing your password below (stored hashed with scrypt).
                     </p>
                   )}
 
                   {resetMode && !needsSetup && (
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                       {adminAuthStatus.pinConfigured
-                        ? 'Enter your configured Admin Reset PIN and choose a new password to store permanently in the database.'
-                        : 'Enter your configured Recovery PIN (or sign in via Google Super Admin to set a PIN in Settings first).'}
+                        ? 'Enter your configured Admin Reset PIN and choose a new password to store permanently.'
+                        : 'Enter your configured Recovery PIN (or sign in as Super Admin to set a PIN in Settings first).'}
                     </p>
                   )}
 
@@ -572,7 +556,6 @@ export function AuthGateScreen({
                     )}
                   </button>
                 </form>
-                )
               )}
 
               <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500">

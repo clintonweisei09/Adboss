@@ -17,7 +17,13 @@ import {
 } from 'lucide-react';
 import { CategoryHomepage } from './CategoryHomepage.tsx';
 import { StatusLabel } from './StatusLabel.tsx';
-import { apiFetch } from '../lib/apiClient.ts';
+import {
+  apiFetch,
+  isApiBackendConfigured,
+  isBackendUnavailableError,
+} from '../lib/apiClient.ts';
+import { staticAdminChangePassword, staticAdminSetPin } from '../lib/staticAdminAuth.ts';
+import { getAdminSessionToken } from '../lib/adminSession.ts';
 import { DISPLAY_COLORS } from '../lib/displayStyles.ts';
 import {
   ALERT_TONE_OPTIONS,
@@ -242,8 +248,9 @@ export function SettingsView({
               <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 flex items-start gap-2 text-emerald-900 dark:text-emerald-200">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
                 <span>
-                  APP_ENCRYPTION_KEY is loaded from Secrets. Stored Gmail &amp; US Mail passwords remain decryptable
-                  across server restarts.
+                  {vaultStatus?.keyVersion === 'browser-aes-256-gcm'
+                    ? 'Browser WebCrypto AES-256-GCM credential vault is active for encrypting and revealing account credentials on this static deployment.'
+                    : 'APP_ENCRYPTION_KEY is loaded from Secrets. Stored Gmail & US Mail passwords remain decryptable across server restarts.'}
                 </span>
               </div>
             )}
@@ -530,19 +537,45 @@ export function SettingsView({
                   e.preventDefault();
                   setRotatingAdminPw(true);
                   try {
-                    const res = await apiFetch<{
+                    let res: {
                       username: string;
                       status?: { username?: string; pinConfigured?: boolean };
-                    }>('/api/admin-auth/change-password', {
-                      method: 'POST',
-                      body: JSON.stringify({
+                    };
+                    const isStaticSession = Boolean(getAdminSessionToken()?.startsWith('mm_static_admin_'));
+                    if (!isApiBackendConfigured() || isStaticSession) {
+                      res = await staticAdminChangePassword({
                         currentPassword: currentAdminPw,
                         newUsername: nextAdminUsername.trim(),
                         newPassword: nextAdminPw,
                         bypassCurrentPasswordForGoogleAdmin:
                           isGoogleAuthAdmin && !currentAdminPw.trim(),
-                      }),
-                    });
+                      });
+                    } else {
+                      try {
+                        res = await apiFetch<{
+                          username: string;
+                          status?: { username?: string; pinConfigured?: boolean };
+                        }>('/api/admin-auth/change-password', {
+                          method: 'POST',
+                          body: JSON.stringify({
+                            currentPassword: currentAdminPw,
+                            newUsername: nextAdminUsername.trim(),
+                            newPassword: nextAdminPw,
+                            bypassCurrentPasswordForGoogleAdmin:
+                              isGoogleAuthAdmin && !currentAdminPw.trim(),
+                          }),
+                        });
+                      } catch (innerErr) {
+                        if (!isBackendUnavailableError(innerErr)) throw innerErr;
+                        res = await staticAdminChangePassword({
+                          currentPassword: currentAdminPw,
+                          newUsername: nextAdminUsername.trim(),
+                          newPassword: nextAdminPw,
+                          bypassCurrentPasswordForGoogleAdmin:
+                            isGoogleAuthAdmin && !currentAdminPw.trim(),
+                        });
+                      }
+                    }
                     setCurrentAdminPw('');
                     setNextAdminPw('');
                     setNextAdminUsername(res.username);
@@ -552,7 +585,7 @@ export function SettingsView({
                     });
                     onNotify(
                       'Admin Credentials Updated',
-                      `Updated username "${res.username}" and password hash permanently in the database.`,
+                      `Updated username "${res.username}" and scrypt password hash permanently.`,
                       'success'
                     );
                   } catch (err) {
@@ -638,18 +671,44 @@ export function SettingsView({
                     }
                     setSavingPin(true);
                     try {
-                      const res = await apiFetch<{
-                        ok: boolean;
+                      let res: {
+                        ok?: boolean;
                         status?: { username?: string; pinConfigured?: boolean };
-                      }>('/api/admin-auth/set-pin', {
-                        method: 'POST',
-                        body: JSON.stringify({
+                      };
+                      const isStaticSession = Boolean(getAdminSessionToken()?.startsWith('mm_static_admin_'));
+                      if (!isApiBackendConfigured() || isStaticSession) {
+                        const staticRes = await staticAdminSetPin({
                           pin: cleanPin,
                           currentPassword: pinCurrentPw,
                           bypassCurrentPasswordForGoogleAdmin:
                             isGoogleAuthAdmin && !pinCurrentPw.trim(),
-                        }),
-                      });
+                        });
+                        res = { ok: true, status: staticRes.status };
+                      } else {
+                        try {
+                          res = await apiFetch<{
+                            ok: boolean;
+                            status?: { username?: string; pinConfigured?: boolean };
+                          }>('/api/admin-auth/set-pin', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                              pin: cleanPin,
+                              currentPassword: pinCurrentPw,
+                              bypassCurrentPasswordForGoogleAdmin:
+                                isGoogleAuthAdmin && !pinCurrentPw.trim(),
+                            }),
+                          });
+                        } catch (innerErr) {
+                          if (!isBackendUnavailableError(innerErr)) throw innerErr;
+                          const staticRes = await staticAdminSetPin({
+                            pin: cleanPin,
+                            currentPassword: pinCurrentPw,
+                            bypassCurrentPasswordForGoogleAdmin:
+                              isGoogleAuthAdmin && !pinCurrentPw.trim(),
+                          });
+                          res = { ok: true, status: staticRes.status };
+                        }
+                      }
                       setPinCurrentPw('');
                       setNewResetPin('');
                       setConfirmResetPin('');
@@ -659,7 +718,7 @@ export function SettingsView({
                       });
                       onNotify(
                         'Reset PIN Saved',
-                        'Your recovery Reset PIN is encrypted and permanently saved in the database.',
+                        'Your recovery Reset PIN is encrypted with scrypt and permanently saved.',
                         'success'
                       );
                     } catch (err) {

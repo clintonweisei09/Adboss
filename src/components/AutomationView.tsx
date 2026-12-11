@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Play, Pause, Plus, RefreshCw, ShieldAlert, X, RotateCcw, Cpu } from 'lucide-react';
 import { CategoryHomepage } from './CategoryHomepage.tsx';
 import { StatusLabel } from './StatusLabel.tsx';
-import { apiFetch } from '../lib/apiClient.ts';
+import { apiFetch, isApiBackendConfigured, isBackendUnavailableError } from '../lib/apiClient.ts';
 import { DISPLAY_COLORS } from '../lib/displayStyles.ts';
 import type {
   AutomationLog,
@@ -74,22 +74,63 @@ export function AutomationView({
 
     setRunningTaskId(task.id);
     try {
-      const result = await apiFetch<{
+      const evaluateLocally = () => {
+        const isApproved = task.status !== 'AWAITING_APPROVAL' && !task.requiresManualApproval;
+        if (simulateTechnicalError) {
+          const nextAttempt = task.retryCount + 1;
+          const backoffMs = Math.min(60000, 1000 * Math.pow(2, Math.min(5, nextAttempt)));
+          return {
+            allowed: false,
+            nextStatus: (nextAttempt >= task.maxRetries ? 'FAILED' : 'RETRYING') as AutomationTask['status'],
+            reason:
+              nextAttempt >= task.maxRetries
+                ? 'Maximum retry limit reached after simulated technical failure.'
+                : 'Transient technical error recorded — exponential backoff scheduled.',
+            backoffMs,
+          };
+        }
+        if (task.requiresManualApproval && !isApproved) {
+          return {
+            allowed: false,
+            nextStatus: 'AWAITING_APPROVAL' as AutomationTask['status'],
+            reason: 'Task requires manual Super Admin approval before execution.',
+            backoffMs: 0,
+          };
+        }
+        return {
+          allowed: true,
+          nextStatus: 'COMPLETED' as AutomationTask['status'],
+          reason: `Compliant ${task.taskType.replace(/_/g, ' ').toLowerCase()} execution completed.`,
+          backoffMs: 0,
+        };
+      };
+
+      let result: {
         allowed: boolean;
         nextStatus: AutomationTask['status'];
         reason: string;
         backoffMs: number;
-      }>('/api/automation/evaluate', {
-        method: 'POST',
-        body: JSON.stringify({
-          taskType: task.taskType,
-          requiresManualApproval: task.requiresManualApproval,
-          isApproved: task.status !== 'AWAITING_APPROVAL' && !task.requiresManualApproval,
-          retryCount: task.retryCount,
-          maxRetries: task.maxRetries,
-          simulateTechnicalError,
-        }),
-      });
+      };
+      if (isApiBackendConfigured()) {
+        try {
+          result = await apiFetch('/api/automation/evaluate', {
+            method: 'POST',
+            body: JSON.stringify({
+              taskType: task.taskType,
+              requiresManualApproval: task.requiresManualApproval,
+              isApproved: task.status !== 'AWAITING_APPROVAL' && !task.requiresManualApproval,
+              retryCount: task.retryCount,
+              maxRetries: task.maxRetries,
+              simulateTechnicalError,
+            }),
+          });
+        } catch (innerErr) {
+          if (!isBackendUnavailableError(innerErr)) throw innerErr;
+          result = evaluateLocally();
+        }
+      } else {
+        result = evaluateLocally();
+      }
 
       const nextRetryCount = simulateTechnicalError
         ? Math.min(10, task.retryCount + 1)

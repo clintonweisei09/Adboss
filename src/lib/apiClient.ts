@@ -101,17 +101,19 @@ async function fetchWithAuth(
 async function readApiResponse(response: Response): Promise<{
   data: unknown;
   htmlResponse: boolean;
+  isJsonResponse: boolean;
 }> {
   const contentType = response.headers.get('content-type') || '';
   const text = await response.text();
   if (/\bjson\b/i.test(contentType)) {
-    if (!text.trim()) return { data: null, htmlResponse: false };
+    if (!text.trim()) return { data: null, htmlResponse: false, isJsonResponse: true };
     try {
-      return { data: JSON.parse(text), htmlResponse: false };
+      return { data: JSON.parse(text), htmlResponse: false, isJsonResponse: true };
     } catch {
       return {
         data: { error: `The API returned invalid JSON (HTTP ${response.status}).` },
         htmlResponse: false,
+        isJsonResponse: true,
       };
     }
   }
@@ -124,12 +126,13 @@ async function readApiResponse(response: Response): Promise<{
         htmlResponse: true,
       },
       htmlResponse: true,
+      isJsonResponse: false,
     };
   }
 
   if (text.trim().startsWith('{') || text.trim().startsWith('[')) {
     try {
-      return { data: JSON.parse(text), htmlResponse: false };
+      return { data: JSON.parse(text), htmlResponse: false, isJsonResponse: true };
     } catch {
       // Fall through to plain text wrapper
     }
@@ -138,6 +141,7 @@ async function readApiResponse(response: Response): Promise<{
   return {
     data: text ? { error: text, message: text } : null,
     htmlResponse: false,
+    isJsonResponse: false,
   };
 }
 
@@ -160,7 +164,7 @@ export async function apiFetch<T = unknown>(
   options: RequestInit & { includeGoogleAccessToken?: boolean; googleAccessToken?: string | null } = {}
 ): Promise<T> {
   const response = await fetchWithAuth(url, options);
-  const { data, htmlResponse } = await readApiResponse(response);
+  const { data, htmlResponse, isJsonResponse } = await readApiResponse(response);
 
   if (htmlResponse) {
     const error = data && typeof data === 'object' && 'error' in data ? data.error : undefined;
@@ -173,7 +177,14 @@ export async function apiFetch<T = unknown>(
   if (!response.ok) {
     const error = data && typeof data === 'object' && 'error' in data ? data.error : undefined;
     const message = typeof error === 'string' ? error : `Request failed with status ${response.status}`;
-    if (response.status === 404 || response.status === 405 || response.status === 502 || response.status === 503 || response.status === 504) {
+    if (
+      (response.status === 404 && !isJsonResponse) ||
+      response.status === 405 ||
+      response.status === 501 ||
+      response.status === 502 ||
+      response.status === 503 ||
+      response.status === 504
+    ) {
       throw new BackendUnavailableError(message, { status: response.status, isHtmlResponse: false });
     }
     throw new Error(message);
@@ -188,12 +199,19 @@ export async function apiFetchRaw<T = unknown>(
 ): Promise<{ httpStatus: number; ok: boolean; isUnavailable?: boolean; data: T }> {
   try {
     const response = await fetchWithAuth(url, options);
-    const { data, htmlResponse } = await readApiResponse(response);
+    const { data, htmlResponse, isJsonResponse } = await readApiResponse(response);
 
     return {
       httpStatus: response.status,
       ok: response.ok && !htmlResponse,
-      isUnavailable: htmlResponse || response.status === 502 || response.status === 503 || response.status === 504,
+      isUnavailable:
+        htmlResponse ||
+        (response.status === 404 && !isJsonResponse) ||
+        response.status === 405 ||
+        response.status === 501 ||
+        response.status === 502 ||
+        response.status === 503 ||
+        response.status === 504,
       data: data as T,
     };
   } catch (err) {

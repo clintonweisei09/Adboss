@@ -25,7 +25,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { StatusLabel } from './StatusLabel.tsx';
-import { apiFetch, isApiBackendConfigured } from '../lib/apiClient.ts';
+import { apiFetch, isApiBackendConfigured, isBackendUnavailableError } from '../lib/apiClient.ts';
 import { ADMIN_ONLY_ERROR_MESSAGE } from '../lib/accessControl.ts';
 import { parseCsvMatrix } from '../lib/csvUtils.ts';
 import type {
@@ -685,19 +685,27 @@ export function AutomationDashboardView({
 
         let assignedIpId: string | undefined;
         if (item.ipAddress && onCreateAuthorizedIp) {
+          if (isApiBackendConfigured()) {
+            try {
+              await apiFetch('/api/ip-auth/allowlist', {
+                method: 'POST',
+                body: JSON.stringify({
+                  ipAddress: item.ipAddress,
+                  proxyLabel: `${item.advertiserName} IP`,
+                  proxyReference: item.proxyReference,
+                  associatedAccountLabel: `${item.advertiserName} (${item.accountCode})`,
+                  associatedGmailEmail: item.email,
+                  status: 'ACTIVE',
+                  enforceLoginRestriction: true,
+                }),
+              });
+            } catch (err) {
+              if (!isBackendUnavailableError(err)) {
+                // Continue onboarding even if duplicate IP is already registered
+              }
+            }
+          }
           try {
-            await apiFetch('/api/ip-auth/allowlist', {
-              method: 'POST',
-              body: JSON.stringify({
-                ipAddress: item.ipAddress,
-                proxyLabel: `${item.advertiserName} IP`,
-                proxyReference: item.proxyReference,
-                associatedAccountLabel: `${item.advertiserName} (${item.accountCode})`,
-                associatedGmailEmail: item.email,
-                status: 'ACTIVE',
-                enforceLoginRestriction: true,
-              }),
-            });
             assignedIpId = await onCreateAuthorizedIp({
               ipAddress: item.ipAddress,
               ipVersion: item.ipVersion || 'IPv4',

@@ -2328,7 +2328,7 @@ export async function purgeAllDemoRecords(): Promise<{ deletedCount: number }> {
   assertAuthorizedAdmin();
   let deletedCount = 0;
 
-  if (isApiBackendConfigured()) {
+  if (isApiBackendConfigured() && !getAdminSessionToken()?.startsWith('mm_static_admin_')) {
     try {
       const serverRes = await apiFetchRaw<{ deletedCount?: number }>('/api/admin-workspace/purge-demo', {
         method: 'POST',

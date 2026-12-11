@@ -242,7 +242,7 @@ export function formatFirebaseAuthError(err: unknown): string {
   if (raw.includes('auth/unauthorized-domain')) {
     const host = typeof window !== 'undefined' ? window.location.hostname : '';
     return host
-      ? `Domain "${host}" is not yet authorized in Firebase Authentication. Add "${host}" under Firebase Console > Authentication > Settings > Authorized domains.`
+      ? `Domain "${host}" is not yet authorized in Firebase Authentication for project "${firebaseConfig.projectId}". Add "${host}" in Firebase Console → Project "${firebaseConfig.projectId}" → Build → Authentication → Settings tab → Authorized domains (or Google Cloud Console → Identity Platform → Settings → Security → Authorized domains).`
       : 'This preview or published URL is not authorized in Firebase Authentication settings.';
   }
   return raw;
@@ -332,7 +332,7 @@ export async function signOutUser(): Promise<void> {
   const adminToken = getAdminSessionToken();
   clearInMemoryGoogleSession();
   clearAdminSession();
-  if (adminToken && isApiBackendConfigured()) {
+  if (adminToken && !adminToken.startsWith('mm_static_admin_') && isApiBackendConfigured()) {
     void fetch(resolveApiUrl('/api/admin-auth/logout'), {
       method: 'POST',
       headers: { Authorization: `Bearer ${adminToken}` },

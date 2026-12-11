@@ -19,7 +19,12 @@ import {
 import { CategoryHomepage } from './CategoryHomepage.tsx';
 import { StatusLabel } from './StatusLabel.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
-import { apiFetch, apiFetchRaw } from '../lib/apiClient.ts';
+import {
+  apiFetch,
+  apiFetchRaw,
+  isApiBackendConfigured,
+  isBackendUnavailableError,
+} from '../lib/apiClient.ts';
 import { exportVerificationsToCsv, hasCompletedAgeVerification } from '../lib/csvUtils.ts';
 import { DISPLAY_COLORS } from '../lib/displayStyles.ts';
 import type {
@@ -137,16 +142,72 @@ export function VerificationManagementView({
   }, [accounts]);
 
   const fetchProviders = async () => {
+    if (!isApiBackendConfigured()) {
+      setProviders([
+        {
+          channel: 'PHONE',
+          integrationCategory: 'SMS_OTP',
+          providerName: 'Twilio Verify',
+          enabled: false,
+          configured: false,
+          status: 'DISABLED',
+          configurationStatus: 'NOT_CONFIGURED',
+          lastConnectionCheck: null,
+          missingEnvVars: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_VERIFY_SERVICE_SID'],
+          notes: 'SMS verification requires an active Express API backend.',
+        },
+        {
+          channel: 'AGE_18',
+          integrationCategory: 'AGE_VERIFICATION',
+          providerName: 'AgeSmart / Age Verifier',
+          enabled: false,
+          configured: false,
+          status: 'DISABLED',
+          configurationStatus: 'NOT_CONFIGURED',
+          lastConnectionCheck: null,
+          missingEnvVars: ['AGESMART_API_KEY'],
+          notes: 'External age assurance requires an active Express API backend.',
+        },
+        {
+          channel: 'IDENTITY',
+          integrationCategory: 'IDENTITY',
+          providerName: 'Identity Provider',
+          enabled: false,
+          configured: false,
+          status: 'DISABLED',
+          configurationStatus: 'NOT_CONFIGURED',
+          lastConnectionCheck: null,
+          missingEnvVars: ['IDENTITY_PROVIDER_API_KEY'],
+          notes: 'External identity verification requires an active Express API backend.',
+        },
+        {
+          channel: 'KYC',
+          integrationCategory: 'KYC',
+          providerName: 'KYC Provider',
+          enabled: false,
+          configured: false,
+          status: 'DISABLED',
+          configurationStatus: 'NOT_CONFIGURED',
+          lastConnectionCheck: null,
+          missingEnvVars: ['KYC_PROVIDER_API_KEY'],
+          notes: 'External KYC verification requires an active Express API backend.',
+        },
+      ]);
+      setLoadingProviders(false);
+      return;
+    }
     setLoadingProviders(true);
     try {
       const res = await apiFetch<VerificationProvidersResponse>('/api/verifications/providers');
       setProviders(res.providers || []);
     } catch (err) {
-      onNotify(
-        'Provider Status Check Failed',
-        err instanceof Error ? err.message : 'Unable to reach verification provider status endpoint.',
-        'warning'
-      );
+      if (!isBackendUnavailableError(err)) {
+        onNotify(
+          'Provider Status Check Failed',
+          err instanceof Error ? err.message : 'Unable to reach verification provider status endpoint.',
+          'warning'
+        );
+      }
     } finally {
       setLoadingProviders(false);
     }
