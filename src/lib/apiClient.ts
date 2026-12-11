@@ -127,10 +127,32 @@ async function readApiResponse(response: Response): Promise<{
     };
   }
 
+  if (text.trim().startsWith('{') || text.trim().startsWith('[')) {
+    try {
+      return { data: JSON.parse(text), htmlResponse: false };
+    } catch {
+      // Fall through to plain text wrapper
+    }
+  }
+
   return {
     data: text ? { error: text, message: text } : null,
     htmlResponse: false,
   };
+}
+
+export async function readSafeJsonResponse<T = Record<string, unknown>>(
+  response: Response
+): Promise<T> {
+  const { data, htmlResponse } = await readApiResponse(response);
+  if (htmlResponse) {
+    const msg =
+      data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
+        ? data.error
+        : unavailableBackendError(response.status);
+    throw new BackendUnavailableError(msg, { status: response.status, isHtmlResponse: true });
+  }
+  return (data && typeof data === 'object' ? data : {}) as T;
 }
 
 export async function apiFetch<T = unknown>(

@@ -19,8 +19,13 @@ import {
 import {
   BackendUnavailableError,
   isBackendUnavailableError,
+  readSafeJsonResponse,
 } from '../src/lib/apiClient.ts';
 import { resolvePublicAssetUrl } from '../src/lib/assetUrl.ts';
+import {
+  isLocalPreviewHost,
+  parseClientGeoProviderPayload,
+} from '../src/lib/clientGeoCheck.ts';
 import {
   BROWSER_VAULT_KEY_VERSION,
   generateClientProfileToken,
@@ -2077,6 +2082,47 @@ describe('Public asset URL resolution for subpath deployments', () => {
     expect(resolvePublicAssetUrl('/assets/aistudio/megaman_24e967b9.png', '/Adboss')).toBe(
       '/Adboss/assets/aistudio/megaman_24e967b9.png'
     );
+  });
+});
+
+describe('Static-host US-only Geo-IP check and safe JSON response parsing', () => {
+  it('distinguishes local preview hosts from public GitHub Pages hosts', () => {
+    expect(isLocalPreviewHost('localhost')).toBe(true);
+    expect(isLocalPreviewHost('127.0.0.1')).toBe(true);
+    expect(isLocalPreviewHost('clintonweisei09.github.io')).toBe(false);
+    expect(isLocalPreviewHost('')).toBe(false);
+  });
+
+  it('allows US payloads and strictly blocks non-US or invalid payloads', () => {
+    const usRes = parseClientGeoProviderPayload('country.is', { ip: '8.8.8.8', country: 'US' });
+    expect(usRes?.isUsResident).toBe(true);
+    expect(usRes?.countryCode).toBe('US');
+
+    const keRes = parseClientGeoProviderPayload('geojs', {
+      ip: '102.68.10.2',
+      country_code: 'KE',
+      city: 'Nairobi',
+    });
+    expect(keRes?.isUsResident).toBe(false);
+    expect(keRes?.countryCode).toBe('KE');
+    expect(keRes?.reason).toContain('Access Restricted (US Only)');
+
+    expect(parseClientGeoProviderPayload('ipwho.is', { success: false })).toBeNull();
+    expect(parseClientGeoProviderPayload('country.is', { country: 'XX' })).toBeNull();
+  });
+
+  it('rejects HTML 404/502 error pages cleanly instead of throwing Unexpected token <', async () => {
+    const htmlResp = new Response('<html><head><title>404</title></head><body>Not Found</body></html>', {
+      status: 404,
+      headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    });
+    await expect(readSafeJsonResponse(htmlResp)).rejects.toThrow(BackendUnavailableError);
+
+    const okJsonResp = new Response(JSON.stringify({ ok: true, token: 'abc' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+    await expect(readSafeJsonResponse(okJsonResp)).resolves.toEqual({ ok: true, token: 'abc' });
   });
 });
 

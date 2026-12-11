@@ -25,6 +25,7 @@ import {
   getAdminSessionUser,
   subscribeAdminSession,
 } from './adminSession.ts';
+import { isApiBackendConfigured, resolveApiUrl } from './apiClient.ts';
 
 const app = initializeApp(firebaseConfig);
 const dbId = (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
@@ -331,8 +332,8 @@ export async function signOutUser(): Promise<void> {
   const adminToken = getAdminSessionToken();
   clearInMemoryGoogleSession();
   clearAdminSession();
-  if (adminToken) {
-    void fetch('/api/admin-auth/logout', {
+  if (adminToken && isApiBackendConfigured()) {
+    void fetch(resolveApiUrl('/api/admin-auth/logout'), {
       method: 'POST',
       headers: { Authorization: `Bearer ${adminToken}` },
     }).catch(() => {});

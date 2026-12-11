@@ -120,9 +120,11 @@ import {
   apiFetchRaw,
   isApiBackendConfigured,
   isBackendUnavailableError,
+  readSafeJsonResponse,
   resolveApiUrl,
 } from './lib/apiClient.ts';
 import { resolvePublicAssetUrl } from './lib/assetUrl.ts';
+import { isLocalPreviewHost, verifyClientUsGeoIp } from './lib/clientGeoCheck.ts';
 import { setAdminSession, type AdminSessionUser } from './lib/adminSession.ts';
 import { refreshAdminWorkspaceFromServer } from './lib/adminWorkspaceClient.ts';
 import {
@@ -279,12 +281,13 @@ function MegaManagerShell() {
   );
 
   const [geoStatus, setGeoStatus] = useState<AuthGeoStatus>(() => ({
-    loading: isApiBackendConfigured(),
-    isUsResident: true,
+    loading: true,
+    isUsResident: false,
   }));
   const [adminAuthStatus, setAdminAuthStatus] = useState<AdminAuthStatus>(() => ({
     loading: isApiBackendConfigured(),
-    configured: true,
+    backendAvailable: isApiBackendConfigured(),
+    configured: isApiBackendConfigured(),
     needsSetup: false,
     envConfigured: false,
     pinConfigured: false,
@@ -484,17 +487,38 @@ function MegaManagerShell() {
     };
   }, []);
 
-  // Pre-auth US-Residents-Only / US-VPN Geo-IP check
+  // Pre-auth US-Residents-Only / US-VPN Geo-IP check (enforced on both Express and static hosts)
   const refreshGeoStatus = useCallback(async (): Promise<AuthGeoStatus> => {
+    setGeoStatus((prev) => ({ ...prev, loading: true }));
     if (!isApiBackendConfigured()) {
-      const next: AuthGeoStatus = { loading: false, isUsResident: true, countryCode: 'US' };
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+      if (isLocalPreviewHost(host)) {
+        const localNext: AuthGeoStatus = {
+          loading: false,
+          isUsResident: true,
+          countryCode: 'US',
+          clientIp: '127.0.0.1',
+          city: 'Local Preview',
+        };
+        setGeoStatus(localNext);
+        return localNext;
+      }
+      const clientGeo = await verifyClientUsGeoIp();
+      const next: AuthGeoStatus = {
+        loading: false,
+        clientIp: clientGeo.clientIp,
+        countryCode: clientGeo.countryCode,
+        region: clientGeo.region,
+        city: clientGeo.city,
+        isUsResident: clientGeo.isUsResident,
+        reason: clientGeo.reason,
+      };
       setGeoStatus(next);
       return next;
     }
-    setGeoStatus((prev) => ({ ...prev, loading: true }));
     try {
       const resp = await fetch(resolveApiUrl('/api/ip-auth/geo-check'));
-      const data = (await resp.json().catch(() => null)) as {
+      const data = (await readSafeJsonResponse<{
         clientIp?: string;
         countryCode?: string;
         region?: string;
@@ -506,14 +530,14 @@ function MegaManagerShell() {
         detectionLabel?: string;
         vpnService?: string;
         reason?: string;
-      } | null;
+      }>(resp).catch(() => null));
       if (!data) {
         const failedClosed: AuthGeoStatus = {
           loading: false,
           isUsResident: false,
           countryCode: 'UNKNOWN',
           reason:
-            'Unable to verify your United States IP or US VPN status. Click Re-check VPN / IP to retry.',
+            'Unable to verify your United States IP or US VPN status. Click Re-check IP / VPN to retry.',
         };
         setGeoStatus(failedClosed);
         return failedClosed;
@@ -539,7 +563,7 @@ function MegaManagerShell() {
         loading: false,
         isUsResident: false,
         countryCode: 'UNKNOWN',
-        reason: 'Unable to reach IP verification service. Connect a US VPN or click Re-check VPN / IP.',
+        reason: 'Unable to reach IP verification service. Connect a US VPN or click Re-check IP / VPN.',
       };
       setGeoStatus(failedClosed);
       return failedClosed;
@@ -555,6 +579,7 @@ function MegaManagerShell() {
     if (!isApiBackendConfigured()) {
       setAdminAuthStatus({
         loading: false,
+        backendAvailable: false,
         configured: false,
         needsSetup: false,
         envConfigured: false,
@@ -565,7 +590,7 @@ function MegaManagerShell() {
     }
     let cancelled = false;
     fetch(resolveApiUrl('/api/admin-auth/status'))
-      .then((r) => (r.ok ? r.json() : null))
+      .then(async (r) => (r.ok ? readSafeJsonResponse(r).catch(() => null) : null))
       .then(
         (
           data: {
@@ -584,6 +609,7 @@ function MegaManagerShell() {
           }
           setAdminAuthStatus({
             loading: false,
+            backendAvailable: true,
             configured: Boolean(data.configured),
             needsSetup: Boolean(data.needsSetup),
             envConfigured: Boolean(data.envConfigured),
@@ -3242,18 +3268,23 @@ function MegaManagerShell() {
     setAdminAuthError(null);
     setAuthError(null);
     try {
-      const response = await fetch('/api/admin-auth/setup', {
+      if (!isApiBackendConfigured()) {
+        throw new Error(
+          'Admin username/password login requires the Express backend (VITE_API_BASE_URL is not configured for this GitHub Pages site). Sign in with Google instead, or configure VITE_API_BASE_URL.'
+        );
+      }
+      const response = await fetch(resolveApiUrl('/api/admin-auth/setup'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
       });
-      const data = (await response.json()) as {
+      const data = await readSafeJsonResponse<{
         token?: string;
         admin?: AdminSessionUser;
         status?: Partial<AdminAuthStatus>;
         code?: string;
         error?: string;
-      };
+      }>(response);
       if (!response.ok || !data.token || !data.admin) {
         if (response.status === 403 || data.code === 'US_RESIDENTS_ONLY') {
           void refreshGeoStatus();
@@ -3262,6 +3293,7 @@ function MegaManagerShell() {
       }
       setAdminAuthStatus({
         loading: false,
+        backendAvailable: true,
         configured: true,
         needsSetup: false,
         envConfigured: Boolean(data.status?.envConfigured),
@@ -3285,18 +3317,23 @@ function MegaManagerShell() {
     setAdminAuthError(null);
     setAuthError(null);
     try {
-      const response = await fetch('/api/admin-auth/login', {
+      if (!isApiBackendConfigured()) {
+        throw new Error(
+          'Admin username/password login requires the Express backend (VITE_API_BASE_URL is not configured for this GitHub Pages site). Sign in with Google instead, or configure VITE_API_BASE_URL.'
+        );
+      }
+      const response = await fetch(resolveApiUrl('/api/admin-auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
       });
-      const data = (await response.json()) as {
+      const data = await readSafeJsonResponse<{
         token?: string;
         admin?: AdminSessionUser;
         status?: Partial<AdminAuthStatus>;
         code?: string;
         error?: string;
-      };
+      }>(response);
       if (!response.ok || !data.token || !data.admin) {
         if (response.status === 403 || data.code === 'US_RESIDENTS_ONLY') {
           void refreshGeoStatus();
@@ -3306,6 +3343,7 @@ function MegaManagerShell() {
       if (data.status) {
         setAdminAuthStatus({
           loading: false,
+          backendAvailable: true,
           configured: true,
           needsSetup: false,
           envConfigured: Boolean(data.status.envConfigured),
@@ -3330,18 +3368,23 @@ function MegaManagerShell() {
     setAdminAuthError(null);
     setAuthError(null);
     try {
-      const response = await fetch('/api/admin-auth/reset-with-pin', {
+      if (!isApiBackendConfigured()) {
+        throw new Error(
+          'Admin PIN reset requires the Express backend (VITE_API_BASE_URL is not configured for this GitHub Pages site). Sign in with Google instead, or configure VITE_API_BASE_URL.'
+        );
+      }
+      const response = await fetch(resolveApiUrl('/api/admin-auth/reset-with-pin'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ username: username.trim(), pin: pin.trim(), newPassword }),
       });
-      const data = (await response.json()) as {
+      const data = await readSafeJsonResponse<{
         token?: string;
         admin?: AdminSessionUser;
         status?: Partial<AdminAuthStatus>;
         code?: string;
         error?: string;
-      };
+      }>(response);
       if (!response.ok || !data.token || !data.admin) {
         if (response.status === 403 || data.code === 'US_RESIDENTS_ONLY') {
           void refreshGeoStatus();
@@ -3350,6 +3393,7 @@ function MegaManagerShell() {
       }
       setAdminAuthStatus({
         loading: false,
+        backendAvailable: true,
         configured: true,
         needsSetup: false,
         envConfigured: Boolean(data.status?.envConfigured),
@@ -3627,7 +3671,7 @@ function MegaManagerShell() {
   const effectiveMapsKey =
     integrationsStatus.mapsBrowserKey || import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 
-  if (!authReady) {
+  if (!authReady || (geoStatus.loading && !geoStatus.isUsResident)) {
     return (
       <div className="min-h-screen bg-workspace-canvas flex items-center justify-center p-6">
         <motion.div
@@ -3644,9 +3688,64 @@ function MegaManagerShell() {
             />
           </div>
           <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
-            Loading MegaManager workspace...
+            {!authReady
+              ? 'Loading MegaManager workspace...'
+              : 'Verifying United States network access...'}
           </p>
         </motion.div>
+      </div>
+    );
+  }
+
+  if (!geoStatus.isUsResident) {
+    return (
+      <div className="min-h-screen bg-workspace-canvas flex items-center justify-center p-6">
+        <div
+          role="alertdialog"
+          aria-labelledby="us-only-title"
+          aria-describedby="us-only-desc"
+          className="max-w-md w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl p-6 shadow-xl text-center space-y-4"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
+          <div className="space-y-1">
+            <h1 id="us-only-title" className="font-display text-lg font-bold text-slate-900 dark:text-white">
+              Access Restricted · United States Only
+            </h1>
+            <p className="text-xs font-mono text-rose-600 dark:text-rose-400">
+              {geoStatus.clientIp || 'External IP'} · Country: {geoStatus.countryCode || 'NON-US'}
+            </p>
+          </div>
+          <p id="us-only-desc" className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            {geoStatus.reason ||
+              'Access to this platform is strictly restricted to visitors located in the United States. Non-US connections are blocked.'}
+          </p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3 leading-relaxed">
+            <strong>US Citizens Only:</strong> If you are a US user traveling abroad, connect a{' '}
+            <strong>VPN routing to the United States (US)</strong> and click Re-check IP below.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              disabled={geoStatus.loading}
+              onClick={() => void refreshGeoStatus()}
+              className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-60 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${geoStatus.loading ? 'animate-spin' : ''}`} />
+              <span>{geoStatus.loading ? 'Checking IP...' : 'Re-check IP / VPN'}</span>
+            </button>
+            {user && (
+              <button
+                type="button"
+                onClick={() => void signOutUser()}
+                className="py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                Sign Out
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     );
   }
